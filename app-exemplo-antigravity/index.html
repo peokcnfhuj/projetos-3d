@@ -32,157 +32,275 @@
       <p class="brand-subtitle">Oráculo &amp; Caminho de Vida</p>
     </header>
 
-    <nav class="tab-nav" role="tablist" aria-label="Seções do oráculo">
+    <nav class="tab-nav tab-nav--main" role="tablist" aria-label="Navegação principal" data-tabs="main">
       <button
         type="button"
-        id="tab-caminho"
+        id="tab-inicio"
         class="tab-btn is-active"
         role="tab"
         aria-selected="true"
-        aria-controls="panel-caminho"
+        aria-controls="panel-inicio"
         tabindex="0"
       >
-        Caminho de Vida
+        Início
       </button>
       <button
         type="button"
-        id="tab-carta"
+        id="tab-numerologia"
         class="tab-btn"
         role="tab"
         aria-selected="false"
-        aria-controls="panel-carta"
+        aria-controls="panel-numerologia"
         tabindex="-1"
       >
-        Carta do Dia
+        Numerologia
+      </button>
+      <button
+        type="button"
+        id="tab-astrologia"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-astrologia"
+        tabindex="-1"
+      >
+        Astrologia
       </button>
     </nav>
 
     <main class="main-stage">
-      <!-- Aba 1: Caminho de Vida -->
+      <!-- Aba principal 1: Início (sub-abas originais preservadas) -->
       <section
-        id="panel-caminho"
+        id="panel-inicio"
         class="tab-panel is-active"
         role="tabpanel"
-        aria-labelledby="tab-caminho"
+        aria-labelledby="tab-inicio"
+        data-tab-group="main"
       >
-        <div class="surface-card">
-          <div class="panel-intro">
-            <h2 class="panel-heading">Seu Número de Caminho de Vida</h2>
-            <p class="panel-copy">
-              Informe sua data de nascimento para revelar a vibração central da sua jornada, preservando os números mestres 11, 22 e 33.
-            </p>
-          </div>
-
-          <form id="lifepath-form" class="lifepath-form" novalidate>
-            <div class="field-group">
-              <label for="birth-date" class="field-label">Data de nascimento</label>
-              <input
-                type="date"
-                id="birth-date"
-                name="birth-date"
-                class="date-input"
-                required
-                aria-describedby="birth-date-error"
-              >
-              <p id="birth-date-error" class="field-error" role="alert" hidden></p>
-            </div>
-
-            <button type="submit" id="btn-calcular" class="btn btn-gold btn-full">
-              Calcular
-            </button>
-          </form>
-
-          <div
-            id="lifepath-result"
-            class="lifepath-result"
-            aria-live="polite"
-            hidden
+        <nav class="tab-nav tab-nav--sub" role="tablist" aria-label="Seções do oráculo" data-tabs="inicio">
+          <button
+            type="button"
+            id="tab-caminho"
+            class="tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-caminho"
+            tabindex="0"
           >
-            <div class="result-divider" aria-hidden="true">
-              <span></span>
+            Caminho de Vida
+          </button>
+          <button
+            type="button"
+            id="tab-carta"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-carta"
+            tabindex="-1"
+          >
+            Carta do Dia
+          </button>
+        </nav>
+
+        <!-- Sub-aba 1: Caminho de Vida -->
+        <section
+          id="panel-caminho"
+          class="tab-panel is-active"
+          role="tabpanel"
+          aria-labelledby="tab-caminho"
+          data-tab-group="inicio"
+        >
+          <div class="surface-card">
+            <div class="panel-intro">
+              <h2 class="panel-heading">Seu Número de Caminho de Vida</h2>
+              <p class="panel-copy">
+                Informe sua data de nascimento para revelar a vibração central da sua jornada, preservando os números mestres 11, 22 e 33.
+              </p>
             </div>
 
-            <div class="number-medallion">
-              <span id="result-number" class="number-value"></span>
-            </div>
+            <form id="lifepath-form" class="lifepath-form" novalidate>
+              <div class="field-group">
+                <label for="birth-date" class="field-label">Data de nascimento</label>
+                <input
+                  type="date"
+                  id="birth-date"
+                  name="birth-date"
+                  class="date-input"
+                  required
+                  aria-describedby="birth-date-error"
+                >
+                <p id="birth-date-error" class="field-error" role="alert" hidden></p>
+              </div>
 
-            <span id="result-master-badge" class="master-badge" hidden>Número Mestre</span>
+              <button type="submit" id="btn-calcular" class="btn btn-gold btn-full">
+                Calcular
+              </button>
+            </form>
 
-            <h3 id="result-title" class="result-title"></h3>
-            <p id="result-interpretation" class="result-text"></p>
+            <div
+              id="lifepath-result"
+              class="lifepath-result"
+              aria-live="polite"
+              hidden
+            >
+              <div class="result-divider" aria-hidden="true">
+                <span></span>
+              </div>
 
-            <div class="calc-trace">
-              <span class="calc-trace-label">Redução numerológica</span>
-              <p id="result-breakdown" class="calc-trace-steps"></p>
+              <div class="number-medallion">
+                <span id="result-number" class="number-value"></span>
+              </div>
+
+              <span id="result-master-badge" class="master-badge" hidden>Número Mestre</span>
+
+              <h3 id="result-title" class="result-title"></h3>
+              <p id="result-interpretation" class="result-text"></p>
+
+              <div class="calc-trace">
+                <span class="calc-trace-label">Redução numerológica</span>
+                <p id="result-breakdown" class="calc-trace-steps"></p>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <!-- Sub-aba 2: Carta do Dia -->
+        <section
+          id="panel-carta"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-carta"
+          data-tab-group="inicio"
+          hidden
+        >
+          <div class="surface-card oracle-surface">
+            <div class="panel-intro">
+              <h2 class="panel-heading">Carta do Dia</h2>
+              <p class="panel-copy">
+                Concentre-se em uma intenção para hoje e sorteie um dos sete arcanos maiores do oráculo.
+              </p>
+            </div>
+
+            <!-- Estado inicial: verso da carta -->
+            <div id="oracle-initial" class="oracle-initial">
+              <button
+                type="button"
+                id="card-back-trigger"
+                class="tarot-back"
+                aria-label="Sortear carta do dia"
+              >
+                <svg viewBox="0 0 180 240" width="160" height="214" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="6" y="6" width="168" height="228" rx="12" stroke="#c89d3c" stroke-width="1.2" stroke-opacity="0.7"/>
+                  <rect x="14" y="14" width="152" height="212" rx="8" stroke="#e5c158" stroke-width="0.9" stroke-opacity="0.45"/>
+                  <circle cx="90" cy="120" r="46" stroke="#c89d3c" stroke-width="1" stroke-opacity="0.65"/>
+                  <circle cx="90" cy="120" r="32" stroke="#e5c158" stroke-width="0.9" stroke-dasharray="3 4" stroke-opacity="0.7"/>
+                  <path d="M90 66l4.8 49.2L144 120l-49.2 4.8L90 174l-4.8-49.2L36 120l49.2-4.8L90 66Z" stroke="#f5dc8e" stroke-width="1.2" stroke-linejoin="round"/>
+                  <circle cx="90" cy="120" r="7" fill="#0d1018" stroke="#f5dc8e" stroke-width="1.3"/>
+                  <path d="M90 28a10 10 0 0 0 10 10 10 10 0 0 0-10 10 10 10 0 0 0-10-10 10 10 0 0 0 10-10Z" stroke="#c89d3c" stroke-width="1"/>
+                  <path d="M90 192a10 10 0 0 0 10 10 10 10 0 0 0-10 10 10 10 0 0 0-10-10 10 10 0 0 0 10-10Z" stroke="#c89d3c" stroke-width="1"/>
+                </svg>
+              </button>
+
+              <button type="button" id="btn-sortear" class="btn btn-gold btn-full">
+                Sortear carta
+              </button>
+            </div>
+
+            <!-- Estado sorteado: carta revelada -->
+            <div
+              id="oracle-revealed"
+              class="oracle-revealed"
+              aria-live="polite"
+              hidden
+            >
+              <article id="tarot-card-face" class="tarot-face">
+                <div class="tarot-face-inner">
+                  <span id="card-arcana" class="card-arcana"></span>
+                  <div id="card-symbol" class="card-symbol" aria-hidden="true"></div>
+                  <p id="card-symbol-label" class="card-symbol-label"></p>
+                  <h3 id="card-name" class="card-name"></h3>
+                  <div class="card-rule" aria-hidden="true"></div>
+                  <p id="card-meaning" class="card-meaning"></p>
+                </div>
+              </article>
+
+              <button type="button" id="btn-sortear-outra" class="btn btn-outline-gold btn-full">
+                Sortear outra
+              </button>
+            </div>
+          </div>
+        </section>
       </section>
 
-      <!-- Aba 2: Carta do Dia -->
+      <!-- Aba principal 2: Numerologia -->
       <section
-        id="panel-carta"
+        id="panel-numerologia"
         class="tab-panel"
         role="tabpanel"
-        aria-labelledby="tab-carta"
+        aria-labelledby="tab-numerologia"
+        data-tab-group="main"
         hidden
       >
-        <div class="surface-card oracle-surface">
+        <div class="surface-card numerology-intro">
           <div class="panel-intro">
-            <h2 class="panel-heading">Carta do Dia</h2>
+            <h2 class="panel-heading">Numerologia Pitagórica</h2>
             <p class="panel-copy">
-              Concentre-se em uma intenção para hoje e sorteie um dos sete arcanos maiores do oráculo.
+              Sistema pitagórico (A=1 … I=9, repetindo o ciclo). Letras acentuadas valem a letra base. Reduzimos somando os dígitos e preservamos os Números Mestres 11, 22 e 33.
+            </p>
+          </div>
+        </div>
+
+        <div id="num-tools" class="tools-list"></div>
+
+        <section class="ref-section" aria-labelledby="ref-heading">
+          <h2 id="ref-heading" class="ref-heading">Referência</h2>
+
+          <div class="surface-card ref-block">
+            <h3 class="ref-subheading">Tabela Pitagórica × Caldeia (A–Z)</h3>
+            <p class="tool-desc">
+              Compare os valores de cada letra nos dois sistemas. Na tradição caldeia (babilônica), nenhuma letra vale 9 — número sagrado reservado ao divino.
+            </p>
+            <div class="num-table-wrap">
+              <table id="tab-letras" class="num-table" aria-label="Tabela Pitagórica e Caldeia de A a Z"></table>
+            </div>
+          </div>
+
+          <h3 class="ref-subheading">Números de 1 a 9, 11, 22 e 33</h3>
+          <div id="num-resumo" class="ref-grid"></div>
+
+          <h3 class="ref-subheading">Dívidas Cármicas</h3>
+          <div id="num-dividas" class="ref-grid"></div>
+        </section>
+      </section>
+
+      <!-- Aba principal 3: Astrologia -->
+      <section
+        id="panel-astrologia"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-astrologia"
+        data-tab-group="main"
+        hidden
+      >
+        <div class="surface-card astro-intro">
+          <div class="panel-intro">
+            <h2 class="panel-heading">Astrologia</h2>
+            <p class="panel-copy">
+              Da tradição helenística ao céu de hoje: mapa astral com casas inteiras, previsões, ciclos da Lua, horóscopo, sinastria e Seu Arcanum completo.
             </p>
           </div>
 
-          <!-- Estado inicial: verso da carta -->
-          <div id="oracle-initial" class="oracle-initial">
-            <button
-              type="button"
-              id="card-back-trigger"
-              class="tarot-back"
-              aria-label="Sortear carta do dia"
-            >
-              <svg viewBox="0 0 180 240" width="160" height="214" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect x="6" y="6" width="168" height="228" rx="12" stroke="#c89d3c" stroke-width="1.2" stroke-opacity="0.7"/>
-                <rect x="14" y="14" width="152" height="212" rx="8" stroke="#e5c158" stroke-width="0.9" stroke-opacity="0.45"/>
-                <circle cx="90" cy="120" r="46" stroke="#c89d3c" stroke-width="1" stroke-opacity="0.65"/>
-                <circle cx="90" cy="120" r="32" stroke="#e5c158" stroke-width="0.9" stroke-dasharray="3 4" stroke-opacity="0.7"/>
-                <path d="M90 66l4.8 49.2L144 120l-49.2 4.8L90 174l-4.8-49.2L36 120l49.2-4.8L90 66Z" stroke="#f5dc8e" stroke-width="1.2" stroke-linejoin="round"/>
-                <circle cx="90" cy="120" r="7" fill="#0d1018" stroke="#f5dc8e" stroke-width="1.3"/>
-                <path d="M90 28a10 10 0 0 0 10 10 10 10 0 0 0-10 10 10 10 0 0 0-10-10 10 10 0 0 0 10-10Z" stroke="#c89d3c" stroke-width="1"/>
-                <path d="M90 192a10 10 0 0 0 10 10 10 10 0 0 0-10 10 10 10 0 0 0-10-10 10 10 0 0 0 10-10Z" stroke="#c89d3c" stroke-width="1"/>
-              </svg>
-            </button>
-
-            <button type="button" id="btn-sortear" class="btn btn-gold btn-full">
-              Sortear carta
-            </button>
+          <div class="astro-hoje-block">
+            <h3 class="astro-hoje-title">Céu de Hoje</h3>
+            <div id="astro-hoje" class="astro-kpis" aria-live="polite"></div>
           </div>
 
-          <!-- Estado sorteado: carta revelada -->
-          <div
-            id="oracle-revealed"
-            class="oracle-revealed"
-            aria-live="polite"
-            hidden
-          >
-            <article id="tarot-card-face" class="tarot-face">
-              <div class="tarot-face-inner">
-                <span id="card-arcana" class="card-arcana"></span>
-                <div id="card-symbol" class="card-symbol" aria-hidden="true"></div>
-                <p id="card-symbol-label" class="card-symbol-label"></p>
-                <h3 id="card-name" class="card-name"></h3>
-                <div class="card-rule" aria-hidden="true"></div>
-                <p id="card-meaning" class="card-meaning"></p>
-              </div>
-            </article>
-
-            <button type="button" id="btn-sortear-outra" class="btn btn-outline-gold btn-full">
-              Sortear outra
-            </button>
-          </div>
+          <p class="astro-disclaimer">
+            Posições planetárias e Ascendente usam efemérides simplificadas, signo e casa confiáveis para leitura e grau aproximado.
+          </p>
         </div>
+
+        <div id="astro-tools" class="tools-list"></div>
       </section>
     </main>
 
