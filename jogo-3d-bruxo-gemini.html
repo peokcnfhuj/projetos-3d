@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>O Legado das Cinzas e do Orvalho</title>
+  <!-- Fontes de fantasia medieval e alta legibilidade para telas de 390px -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Three.js r128 e GLTFLoader via CDN clássico -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #101412;
+      --panel-bg: rgba(16, 20, 18, 0.85);
+      --panel-border: rgba(212, 175, 95, 0.44);
+      --gold: #e6c373;
+      --gold-strong: #f6d88b;
+      --hp-red: #d94848;
+      --hp-red-light: #ff6b6b;
+      --mana-blue: #3882d6;
+      --mana-blue-light: #64b5f6;
+      --dew-green: #52c48c;
+      --ash-purple: #a36bff;
+      --text-main: #f4efe6;
+      --text-muted: #b8b2a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      touch-action: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* ==================== TELA DE CARREGAMENTO ==================== */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 35%, #232b22 0%, #101512 70%, #090c0a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loading-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      box-shadow: 0 0 28px rgba(230, 195, 115, 0.28);
+      animation: pulseGlow 2.2s infinite ease-in-out;
+      background: rgba(230, 195, 115, 0.08);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(230, 195, 115, 0.22); }
+      50% { transform: scale(1.06); box-shadow: 0 0 36px rgba(230, 195, 115, 0.5); }
+    }
+
+    .loading-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(20px, 5.5vw, 32px);
+      font-weight: 800;
+      color: var(--gold-strong);
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+      margin-bottom: 6px;
+    }
+
+    .loading-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 340px;
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .progress-track {
+      width: min(310px, 85vw);
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      border: 1px solid rgba(230, 195, 115, 0.35);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #a67c33, var(--gold-strong), #7cdba8);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    #loading-status {
+      font-size: 12px;
+      color: var(--gold);
+      min-height: 18px;
+      margin-bottom: 16px;
+    }
+
+    #start-btn {
+      display: none;
+      padding: 13px 32px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-strong);
+      background: linear-gradient(135deg, #6b5222 0%, #b58d3d 55%, #826227 100%);
+      color: #fffaf0;
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(230, 195, 115, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    #start-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ==================== HUD SUPERIOR (MOBILE-FIRST 390px) ==================== */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    }
+
+    .hud-top {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stats-card {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+    }
+
+    .game-mini-title {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-strong);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-label {
+      font-size: 10px;
+      font-weight: 700;
+      width: 26px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .bar-bg {
+      flex: 1;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.18s ease;
+    }
+
+    #hp-fill {
+      background: linear-gradient(90deg, #9c2525, var(--hp-red), var(--hp-red-light));
+      width: 100%;
+    }
+
+    #mana-fill {
+      background: linear-gradient(90deg, #1d4e89, var(--mana-blue), var(--mana-blue-light));
+      width: 100%;
+    }
+
+    .bar-val {
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: right;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+      pointer-events: auto;
+    }
+
+    .hud-icon-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--gold-strong);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+
+    .hud-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .objective-strip {
+      background: rgba(14, 18, 16, 0.8);
+      border: 1px solid rgba(230, 195, 115, 0.32);
+      border-radius: 11px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .objective-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .objective-chap {
+      color: var(--gold-strong);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .compass-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+      color: #a9e5c2;
+      background: rgba(82, 196, 140, 0.14);
+      border: 1px solid rgba(82, 196, 140, 0.35);
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    /* ==================== AVISOS DE ERRO / STATUS DE MODELOS ==================== */
+    #model-alerts {
+      position: fixed;
+      top: 116px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      width: min(370px, calc(100vw - 16px));
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .alert-pill {
+      pointer-events: auto;
+      background: rgba(28, 18, 14, 0.92);
+      border: 1px solid rgba(240, 140, 70, 0.65);
+      color: #ffe2c6;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      line-height: 1.35;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .alert-pill.error {
+      background: rgba(58, 14, 14, 0.94);
+      border-color: #ff6b6b;
+      color: #ffd6d6;
+    }
+
+    .alert-pill.info {
+      background: rgba(16, 26, 24, 0.9);
+      border-color: rgba(124, 219, 168, 0.45);
+      color: #d6f5e5;
+    }
+
+    .alert-close {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    /* ==================== BANNER DE CAPÍTULO & TOAST ==================== */
+    #chapter-banner {
+      position: fixed;
+      top: 28%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      z-index: 35;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(16,20,18,0) 0%, rgba(16,20,18,0.92) 20%, rgba(16,20,18,0.92) 80%, rgba(16,20,18,0) 100%);
+      border-top: 1px solid rgba(230, 195, 115, 0.5);
+      border-bottom: 1px solid rgba(230, 195, 115, 0.5);
+      padding: 12px 28px;
+      text-align: center;
+      width: min(360px, 92vw);
+      opacity: 0;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #chapter-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .banner-kicker {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .banner-title {
+      font-family: 'Cinzel', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff8e7;
+    }
+
+    #toast-msg {
+      position: fixed;
+      bottom: 176px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 36;
+      pointer-events: none;
+      background: rgba(14, 19, 17, 0.92);
+      border: 1px solid var(--panel-border);
+      color: var(--gold-strong);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==================== BARRAS DE HP DOS INIMIGOS (2D OVERLAY) ==================== */
+    #enemy-bars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .enemy-hp-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(14, 16, 15, 0.86);
+      border: 1px solid rgba(230, 195, 115, 0.45);
+      border-radius: 8px;
+      padding: 3px 6px;
+      min-width: 112px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+      display: none;
+    }
+
+    .enemy-hp-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: #f8e6c0;
+      white-space: nowrap;
+      margin-bottom: 2px;
+    }
+
+    .enemy-hp-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .enemy-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b92b27, #ff5858);
+      width: 100%;
+      transition: width 0.12s linear;
+    }
+
+    .enemy-hp-nums {
+      font-size: 9px;
+      color: #d7d2c8;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .enemy-status-row {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .status-chip {
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .status-stun { background: #f6d365; color: #241905; }
+    .status-root { background: #52c48c; color: #072214; }
+
+    /* ==================== CONTROLES INFERIORES (390px SAFE) ==================== */
+    .hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding-bottom: 2px;
+    }
+
+    #joystick-zone {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(16, 22, 19, 0.56);
+      border: 2px solid rgba(230, 195, 115, 0.38);
+      position: relative;
+      pointer-events: auto;
+      touch-action: none;
+      flex-shrink: 0;
+      backdrop-filter: blur(4px);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    #joystick-knob {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f7dfa0, #b38a3b 70%, #6d501d 100%);
+      border: 2px solid #fff4d2;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    .joy-hint {
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: rgba(244, 239, 230, 0.65);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .actions-cluster {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      pointer-events: auto;
+      flex-shrink: 0;
+    }
+
+    .util-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .util-btn {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(230, 195, 115, 0.55);
+      background: rgba(18, 24, 21, 0.86);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48);
+      transition: transform 0.1s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .util-btn:active {
+      transform: scale(0.93);
+    }
+
+    #btn-interact.ready {
+      background: linear-gradient(135deg, #9d7529, #e5bc65);
+      color: #191306;
+      border-color: #fff3cc;
+      box-shadow: 0 0 18px rgba(230, 195, 115, 0.65);
+      animation: interactPulse 1.3s infinite ease-in-out;
+    }
+
+    @keyframes interactPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .spells-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 54px);
+      gap: 6px;
+    }
+
+    .spell-btn {
+      width: 54px;
+      height: 58px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(230, 195, 115, 0.5);
+      background: rgba(18, 23, 21, 0.88);
+      color: var(--text-main);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
+      transition: transform 0.1s ease, border-color 0.18s ease;
+    }
+
+    .spell-btn:active:not(.locked) {
+      transform: scale(0.92);
+    }
+
+    .spell-btn.fire { border-color: rgba(255, 120, 60, 0.72); }
+    .spell-btn.light { border-color: rgba(255, 224, 110, 0.75); }
+    .spell-btn.heal { border-color: rgba(82, 210, 140, 0.75); }
+    .spell-btn.vine { border-color: rgba(130, 215, 95, 0.75); }
+
+    .spell-btn.locked {
+      opacity: 0.52;
+      filter: grayscale(0.8);
+      border-color: rgba(180, 180, 180, 0.3);
+    }
+
+    .spell-key {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .spell-cost {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #82c4ff;
+    }
+
+    .spell-icon {
+      width: 22px;
+      height: 22px;
+      margin-top: 6px;
+    }
+
+    .spell-name {
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .spell-cd-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .spell-lock-badge {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 11, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .spell-btn.locked .spell-lock-badge {
+      display: flex;
+    }
+
+    /* ==================== MODAIS (DIÁLOGO, GRIMÓRIO, FINAL DUPLO) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 9, 8, 0.74);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      pointer-events: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(440px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1b221e 0%, #111613 100%);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+      color: var(--text-main);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(230, 195, 115, 0.22);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-strong);
+    }
+
+    .modal-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .dialog-speaker {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-strong);
+      margin-bottom: 6px;
+    }
+
+    .dialog-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #eae3d5;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-strong);
+      background: linear-gradient(135deg, #745722, #bc9240);
+      color: #fffaf0;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-dew {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #82ebb5;
+      background: linear-gradient(135deg, #1c5c3f, #399e6e);
+      color: #f3fff8;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 8px;
+    }
+
+    .btn-ash {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d59dff;
+      background: linear-gradient(135deg, #4f1a36, #6b2b7a);
+      color: #faf5ff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .grimoire-section {
+      margin-bottom: 14px;
+    }
+
+    .grimoire-section h4 {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pages-status {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .page-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .page-card.found {
+      background: rgba(82, 196, 140, 0.14);
+      border-color: rgba(82, 196, 140, 0.55);
+      color: #c8f7de;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chapter-item {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chapter-item.active {
+      background: rgba(230, 195, 115, 0.14);
+      border-color: rgba(230, 195, 115, 0.55);
+      color: #fff6e0;
+    }
+
+    .chapter-item.done {
+      background: rgba(82, 196, 140, 0.09);
+      border-color: rgba(82, 196, 140, 0.3);
+      color: #bdebd1;
+    }
+
+    .spirit-notice-box {
+      background: rgba(155, 109, 255, 0.12);
+      border: 1px solid rgba(155, 109, 255, 0.4);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #e4d6ff;
+    }
+
+    /* Ajustes finos para telas de 390px e menores */
+    @media (max-width: 420px) {
+      #joystick-zone {
+        width: 100px;
+        height: 100px;
+      }
+      #joystick-knob {
+        width: 42px;
+        height: 42px;
+      }
+      .spells-grid {
+        grid-template-columns: repeat(4, 50px);
+        gap: 5px;
+      }
+      .spell-btn {
+        width: 50px;
+        height: 55px;
+      }
+      .util-btn {
+        height: 36px;
+        padding: 0 11px;
+        font-size: 10.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas 3D Principal -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Camada de barras de HP dos inimigos projetadas em 2D -->
+  <div id="enemy-bars-layer"></div>
+
+  <!-- Tela de Carregamento -->
+  <div id="loading-screen">
+    <div class="loading-emblem">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f6d88b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+      </svg>
+    </div>
+    <h1 class="loading-title">O Legado das Cinzas e do Orvalho</h1>
+    <p class="loading-sub">
+      A Geada Cinzenta consome Myrwood. Guie o bruxo Kaelen (22 anos) na busca por Mirella contra Malakor e a Ordem do Eclipse.
+    </p>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div id="loading-status">Carregando modelos 3D de Myrwood...</div>
+    <button id="start-btn" type="button">Entrar em Myrwood</button>
+  </div>
+
+  <!-- Avisos de Modelos (falhas de GLB ou aviso dos Espíritos da Floresta) -->
+  <div id="model-alerts"></div>
+
+  <!-- Banner de Capítulo -->
+  <div id="chapter-banner">
+    <div class="banner-kicker" id="banner-kicker">CAPÍTULO I</div>
+    <div class="banner-title" id="banner-title">A Geada Cinzenta</div>
+  </div>
+
+  <!-- Toast rápido -->
+  <div id="toast-msg"></div>
+
+  <!-- HUD Mobile-First (390px) -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-top-row">
+        <div class="stats-card">
+          <div class="game-mini-title">
+            <span>O Legado das Cinzas e do Orvalho</span>
+            <span id="pages-counter" style="color:#8de4b5;">Páginas 0/3</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">VIDA</span>
+            <div class="bar-bg"><div class="bar-fill" id="hp-fill"></div></div>
+            <span class="bar-val" id="hp-text">100/100</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">MANA</span>
+            <div class="bar-bg"><div class="bar-fill" id="mana-fill"></div></div>
+            <span class="bar-val" id="mana-text">100/100</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="hud-icon-btn" id="btn-grimoire" type="button" title="Abrir Grimório (G)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>Grimório</span>
+          </button>
+          <button class="hud-icon-btn" id="btn-sound" type="button" title="Alternar Som">
+            <span id="sound-label">Som: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="objective-strip">
+        <div class="objective-text">
+          <span class="objective-chap" id="hud-chap-num">Cap. I:</span>
+          <span id="hud-objective">Explore a clareira e investigue a lagoa a sudoeste.</span>
+        </div>
+        <div class="compass-badge" id="compass-badge">Sudoeste</div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <!-- Joystick Virtual -->
+      <div id="joystick-zone">
+        <div id="joystick-knob"></div>
+        <div class="joy-hint">WASD / Mover</div>
+      </div>
+
+      <!-- Ações e Feitiços -->
+      <div class="actions-cluster">
+        <div class="util-row">
+          <button class="util-btn" id="btn-interact" type="button">
+            <span>✦ Interagir (E)</span>
+          </button>
+          <button class="util-btn" id="btn-jump" type="button">
+            <span>↑ Pular</span>
+          </button>
+        </div>
+
+        <div class="spells-grid">
+          <!-- 1. Fogo -->
+          <button class="spell-btn fire" id="spell-fire" data-spell="fire" type="button">
+            <span class="spell-key">1</span>
+            <span class="spell-cost">15</span>
+            <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#ff8a4c" stroke-width="2">
+              <path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-4 2.5-5.5C9.5 9 11 9.5 11 9.5S10.5 6 12 2z"/>
+            </svg>
+            <span class="spell-name">Fogo</span>
+            <div class="spell-cd-overlay" id="cd-fire"></div>
+            <div class="spell-lock-badge">🔒</div>
+          </button>
+
+          <!-- 2. Luz -->
+          <button class="spell-btn light locked" id="spell-light" data-spell="light" type="button">
+            <span class="spell-key">2</span>
+            <span class="spell-cost">20</span>
+            <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#ffe175" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+            </svg>
+            <span class="spell-name">Luz</span>
+            <div class="spell-cd-overlay" id="cd-light"></div>
+            <div class="spell-lock-badge">🔒</div>
+          </button>
+
+          <!-- 3. Cura -->
+          <button class="spell-btn heal locked" id="spell-heal" data-spell="heal" type="button">
+            <span class="spell-key">3</span>
+            <span class="spell-cost">25</span>
+            <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#68e3a2" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span class="spell-name">Cura</span>
+            <div class="spell-cd-overlay" id="cd-heal"></div>
+            <div class="spell-lock-badge">🔒</div>
+          </button>
+
+          <!-- 4. Cipó -->
+          <button class="spell-btn vine locked" id="spell-vine" data-spell="vine" type="button">
+            <span class="spell-key">4</span>
+            <span class="spell-cost">20</span>
+            <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#9be368" stroke-width="2">
+              <path d="M4 20c4-4 4-8 8-12s4-4 8-4"/>
+              <path d="M7 13c-2-1-3-3-2-5 2 0 4 1 5 3"/>
+              <path d="M14 14c2 0 4-1 5-3-1-2-3-3-5-2"/>
+            </svg>
+            <span class="spell-name">Cipó</span>
+            <div class="spell-cd-overlay" id="cd-vine"></div>
+            <div class="spell-lock-badge">🔒</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Diálogo -->
+  <div class="modal-backdrop" id="dialog-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="dialog-title">Diálogo</div>
+        <button class="modal-close-btn" id="dialog-close" type="button">×</button>
+      </div>
+      <div class="dialog-speaker" id="dialog-speaker">Sylphie</div>
+      <div class="dialog-body" id="dialog-body"></div>
+      <button class="btn-primary" id="dialog-continue" type="button">Continuar</button>
+    </div>
+  </div>
+
+  <!-- Modal do Grimório (12 Capítulos + Páginas + Status de Modelos) -->
+  <div class="modal-backdrop" id="grimoire-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Grimório de Kaelen</div>
+        <button class="modal-close-btn" id="grimoire-close" type="button">×</button>
+      </div>
+
+      <div class="grimoire-section">
+        <h4>Páginas do Grimório</h4>
+        <div class="pages-status" id="grimoire-pages-grid"></div>
+      </div>
+
+      <div class="grimoire-section">
+        <h4>Espíritos da Floresta &amp; Modelos 3D</h4>
+        <div class="spirit-notice-box" id="grimoire-spirit-status"></div>
+      </div>
+
+      <div class="grimoire-section">
+        <h4>Crônica dos 12 Capítulos</h4>
+        <div class="chapter-list" id="grimoire-chapters-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Final Duplo -->
+  <div class="modal-backdrop" id="ending-choice-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Capítulo XII — O Portal do Véu Negro</div>
+      </div>
+      <div class="dialog-body">
+        O Guardião da Ravina tombou diante das ruínas. O Portal Mágico pulsa com a energia sombria de Malakor e da Ordem do Eclipse. Do outro lado, você sente o chamado de Mirella e o avanço mortal da Geada Cinzenta. Escolha o destino de Myrwood:
+      </div>
+      <button class="btn-dew" id="choose-dew" type="button">
+        <strong>1. Final do Orvalho</strong><br>
+        <span style="font-size:11px;opacity:0.9;">Restaurar Myrwood com sacrifício mágico, luz dourada e verde, resgatando Mirella e dissolvendo a Geada Cinzenta.</span>
+      </button>
+      <button class="btn-ash" id="choose-ash" type="button">
+        <strong>2. Final das Cinzas</strong><br>
+        <span style="font-size:11px;opacity:0.9;">Absorver o poder do Eclipse sob um céu carmesim e violeta para confrontar Malakor diretamente.</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de Epílogo -->
+  <div class="modal-backdrop" id="epilogue-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="epilogue-title">Epílogo</div>
+      </div>
+      <div class="dialog-body" id="epilogue-body"></div>
+      <button class="btn-primary" id="epilogue-continue" type="button">Continuar Explorando Myrwood</button>
+      <button class="btn-primary" id="epilogue-restart" type="button" style="background:rgba(255,255,255,0.08);border-color:rgba(230,195,115,0.4);">Recomeçar Jornada</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // 1. CONSTANTES DE MODELOS GLB (ZERO PERSONAGENS DE CÓDIGO)
+    // =========================================================================
+
+    // Constante única para os 3 Espíritos da Floresta (78 HP cada)
+    const SPIRIT_URL = "";
+
+    const MODEL_URLS = {
+      // Personagens (3 GLBs Tripo AI)
+      kaelen: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/kaelen-rigged.glb",
+      sylphie: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/05-sylphie-isolada.glb",
+      golem: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/06-golem-pedra.glb",
+
+      // Cenário Original (12 GLBs)
+      cabana: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/02-cabana.glb",
+      arvore: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/03-arvore-myrwood.glb",
+      casaAldeia: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/04-casa-aldeia.glb",
+      cogumelo: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/09-cogumelo-luminoso.glb",
+      grimorio: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/09-grimorio.glb",
+      cristal: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/10-cristal-mana.glb",
+      portal: "https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/10-portal-magico.glb",
+      torre: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/15-torre-vigia.glb",
+      ruinas: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/16-ruinas-arco-pedra.glb",
+      jaula: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/17-jaula-madeira.glb",
+      barraca: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/18-barraca-lona.glb",
+      estacas: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/19-estacas-madeira.glb",
+
+      // Novos 8 Modelos 3D de Cenário da Tripo AI
+      barco: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/20-barco-madeira.glb",
+      pier: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/21-pier-madeira.glb",
+      banco: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/22-banco-madeira.glb",
+      pedrasMusgo: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/23-pedras-musgo.glb",
+      fogueira: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/24-fogueira.glb",
+      bau: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/25-bau-madeira.glb",
+      tocha: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/26-tocha.glb",
+      vitoriasRegias: "https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/27-vitorias-regias.glb"
+    };
+
+    const failedModels = [];
+    const gltfCache = new Map();
+    const gltfLoader = new THREE.GLTFLoader();
+    gltfLoader.setCrossOrigin("anonymous");
+
+    // =========================================================================
+    // 2. SISTEMA DE ÁUDIO PROCEDURAL (WEB AUDIO API — ZERO URLS EXTERNAS)
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, endFreq, duration, type = "sine", gainVal = 0.11) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      fire: () => playTone(320, 95, 0.24, "sawtooth", 0.1),
+      light: () => { playTone(660, 1280, 0.25, "triangle", 0.11); playTone(880, 440, 0.35, "sine", 0.08); },
+      heal: () => { playTone(440, 660, 0.2, "sine", 0.09); setTimeout(() => playTone(660, 880, 0.28, "sine", 0.09), 90); },
+      vine: () => playTone(180, 320, 0.26, "triangle", 0.1),
+      hit: () => playTone(140, 55, 0.16, "square", 0.09),
+      pickup: () => { playTone(523, 784, 0.18, "sine", 0.11); setTimeout(() => playTone(784, 1046, 0.26, "triangle", 0.11), 110); },
+      hurt: () => playTone(160, 75, 0.22, "sawtooth", 0.11)
+    };
+
+    // =========================================================================
+    // 3. DADOS DOS 12 CAPÍTULOS E ESTADO DO JOGO
+    // =========================================================================
+    const CHAPTERS = [
+      { num: "I", title: "A Geada Cinzenta", obj: "Explore a clareira de Myrwood e vá até o píer da lagoa (sudoeste).", target: { x: -10, z: 10 } },
+      { num: "II", title: "Rastros à Beira da Lagoa", obj: "Inspecione a pista de Mirella próxima ao píer da lagoa.", target: { x: -9.5, z: 10.5 } },
+      { num: "III", title: "O Caminho do Oeste", obj: "Siga a trilha oeste rumo ao Santuário da Sylphie.", target: { x: -34, z: 0 } },
+      { num: "IV", title: "A Guardiã do Orvalho", obj: "Converse com Sylphie no Santuário a oeste.", target: { x: -36, z: 0 } },
+      { num: "V", title: "A Página da Luz", obj: "Recolha a Página 1 (Luz) no Santuário da Sylphie.", target: { x: -39, z: -4.5 } },
+      { num: "VI", title: "Rumo a Oakhaven", obj: "Siga pela trilha leste até a aldeia de Oakhaven.", target: { x: 26, z: 0 } },
+      { num: "VII", title: "O Colosso de Pedra", obj: "Derrote o Golem de Pedra que patrulha a fronteira de Oakhaven.", target: { x: 29, z: 2.2 } },
+      { num: "VIII", title: "O Jardim do Orvalho", obj: "Pegue a Página 2 (Cura) no Jardim de Oakhaven.", target: { x: 40, z: -5 } },
+      { num: "IX", title: "A Estrada do Véu Negro", obj: "Avance ao norte pela Estrada do Portal até as ruínas.", target: { x: 0, z: -26 } },
+      { num: "X", title: "A Jaula e a Página das Raízes", obj: "Pegue a Página 3 (Cipó) na Estrada do Portal.", target: { x: -5, z: -32 } },
+      { num: "XI", title: "O Guardião da Ravina", obj: "Derrote o Guardião da Ravina diante das Ruínas com Arco.", target: { x: 0, z: -41 } },
+      { num: "XII", title: "O Portal do Eclipse", obj: "Interaja com o Portal Mágico para decidir o destino de Myrwood.", target: { x: 0, z: -54.5 } }
+    ];
+
+    const state = {
+      started: false,
+      paused: false,
+      chapter: 0,
+      hp: 100,
+      maxHp: 100,
+      mana: 100,
+      maxMana: 100,
+      pages: { light: false, heal: false, vine: false },
+      chestsOpened: { clareira: false, oakhaven: false },
+      talkedSylphie: false,
+      inspectedPier: false,
+      inspectedCage: false,
+      golemDefeated: false,
+      guardianDefeated: false,
+      endingChosen: null,
+      cooldowns: { fire: 0, light: 0, heal: 0, vine: 0 }
+    };
+
+    const SPELLS = {
+      fire:  { name: "Fogo", cost: 15, cd: 0.75, damage: 28, unlocked: () => true },
+      light: { name: "Luz",  cost: 20, cd: 2.2,  damage: 22, stun: 2.5, unlocked: () => state.pages.light },
+      heal:  { name: "Cura", cost: 25, cd: 3.4,  heal: 30,   unlocked: () => state.pages.heal },
+      vine:  { name: "Cipó", cost: 20, cd: 3.0,  damage: 12, root: 3.5, unlocked: () => state.pages.vine }
+    };
+
+    // =========================================================================
+    // 4. UI HELPERS (ALERTAS, TOAST, DIÁLOGO, GRIMÓRIO)
+    // =========================================================================
+    const elProgressFill = document.getElementById("progress-fill");
+    const elLoadingStatus = document.getElementById("loading-status");
+    const elStartBtn = document.getElementById("start-btn");
+    const elLoadingScreen = document.getElementById("loading-screen");
+    const elModelAlerts = document.getElementById("model-alerts");
+    const elChapterBanner = document.getElementById("chapter-banner");
+    const elBannerKicker = document.getElementById("banner-kicker");
+    const elBannerTitle = document.getElementById("banner-title");
+    const elToast = document.getElementById("toast-msg");
+    const elEnemyBarsLayer = document.getElementById("enemy-bars-layer");
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => elToast.classList.remove("show"), duration);
+    }
+
+    function addModelAlert(text, type = "info") {
+      const div = document.createElement("div");
+      div.className = "alert-pill " + type;
+      const span = document.createElement("span");
+      span.textContent = text;
+      const btn = document.createElement("button");
+      btn.className = "alert-close";
+      btn.textContent = "×";
+      btn.onclick = () => div.remove();
+      div.appendChild(span);
+      div.appendChild(btn);
+      elModelAlerts.appendChild(div);
+    }
+
+    let bannerTimer = null;
+    function showChapterBanner(chapIndex) {
+      const c = CHAPTERS[Math.min(chapIndex, CHAPTERS.length - 1)];
+      elBannerKicker.textContent = "CAPÍTULO " + c.num;
+      elBannerTitle.textContent = c.title;
+      elChapterBanner.classList.add("show");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => elChapterBanner.classList.remove("show"), 3200);
+    }
+
+    function advanceChapterTo(newIndex) {
+      if (newIndex > state.chapter && newIndex < CHAPTERS.length) {
+        state.chapter = newIndex;
+        showChapterBanner(state.chapter);
+        updateHUD();
+      }
+    }
+
+    // Modal de Diálogo
+    const dialogModal = document.getElementById("dialog-modal");
+    const dialogTitle = document.getElementById("dialog-title");
+    const dialogSpeaker = document.getElementById("dialog-speaker");
+    const dialogBody = document.getElementById("dialog-body");
+    let dialogCallback = null;
+
+    function openDialog(title, speaker, text, onClose) {
+      state.paused = true;
+      dialogTitle.textContent = title;
+      dialogSpeaker.textContent = speaker;
+      dialogBody.textContent = text;
+      dialogCallback = onClose || null;
+      dialogModal.classList.add("open");
+    }
+
+    function closeDialog() {
+      dialogModal.classList.remove("open");
+      state.paused = false;
+      if (dialogCallback) {
+        const cb = dialogCallback;
+        dialogCallback = null;
+        cb();
+      }
+    }
+
+    document.getElementById("dialog-close").addEventListener("click", closeDialog);
+    document.getElementById("dialog-continue").addEventListener("click", closeDialog);
+
+    // Modal do Grimório
+    const grimoireModal = document.getElementById("grimoire-modal");
+    function openGrimoire() {
+      state.paused = true;
+      const pagesGrid = document.getElementById("grimoire-pages-grid");
+      pagesGrid.innerHTML = "";
+      const pageDefs = [
+        { key: "light", title: "Página 1", spell: "Luz", loc: "Santuário (Oeste)" },
+        { key: "heal",  title: "Página 2", spell: "Cura", loc: "Oakhaven (Leste)" },
+        { key: "vine",  title: "Página 3", spell: "Cipó", loc: "Estrada (Norte)" }
+      ];
+      pageDefs.forEach(p => {
+        const found = state.pages[p.key];
+        const card = document.createElement("div");
+        card.className = "page-card" + (found ? " found" : "");
+        card.innerHTML = `<strong>${p.title}</strong><br>${p.spell}<br><span style="font-size:9px;opacity:0.8">${found ? "Encontrada ✓" : p.loc}</span>`;
+        pagesGrid.appendChild(card);
+      });
+
+      const spiritBox = document.getElementById("grimoire-spirit-status");
+      let spiritMsg = "";
+      if (!SPIRIT_URL) {
+        spiritMsg = "<strong>Espíritos da Floresta (3× 78 HP):</strong> Ausentes nesta versão porque <code>SPIRIT_URL</code> está vazio. Eles chegam na próxima versão assim que o GLB for vinculado (nenhum substituto de código é exibido).";
+      } else {
+        spiritMsg = "<strong>Espíritos da Floresta:</strong> URL configurada e ativa em Myrwood.";
+      }
+      if (failedModels.length > 0) {
+        spiritMsg += "<br><br><strong style='color:#ff9e9e;'>Modelos que falharam:</strong> " + failedModels.map(f => `${f.name}`).join(", ");
+      } else {
+        spiritMsg += "<br><br><span style='color:#9ef2c2;'>Todos os 23 modelos GLB da Tripo AI foram carregados sem erros.</span>";
+      }
+      spiritBox.innerHTML = spiritMsg;
+
+      const list = document.getElementById("grimoire-chapters-list");
+      list.innerHTML = "";
+      CHAPTERS.forEach((c, idx) => {
+        const div = document.createElement("div");
+        const cls = idx < state.chapter ? "done" : (idx === state.chapter ? "active" : "");
+        div.className = "chapter-item " + cls;
+        const mark = idx < state.chapter ? "✓ " : (idx === state.chapter ? "➤ " : "• ");
+        div.innerHTML = `<strong>${mark}Cap. ${c.num} — ${c.title}</strong><br><span style="opacity:0.85">${c.obj}</span>`;
+        list.appendChild(div);
+      });
+
+      grimoireModal.classList.add("open");
+    }
+
+    function closeGrimoire() {
+      grimoireModal.classList.remove("open");
+      state.paused = false;
+    }
+
+    document.getElementById("btn-grimoire").addEventListener("click", openGrimoire);
+    document.getElementById("grimoire-close").addEventListener("click", closeGrimoire);
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-label").textContent = soundEnabled ? "Som: ON" : "Som: OFF";
+      if (soundEnabled) ensureAudio();
+    });
+
+    // =========================================================================
+    // 5. CENA THREE.JS, SOL BAIXO (SOMBRAS LONGAS) E CÂMERA AFASTADA (~45°)
+    // =========================================================================
+    const canvas = document.getElementById("game-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x526453);
+    scene.fog = new THREE.FogExp2(0x5d6b57, 0.011);
+
+    // Câmera afastada inclinada ~45° em plano aberto (igual ao quadro do Noru)
+    const camera = new THREE.PerspectiveCamera(43, window.innerWidth / window.innerHeight, 0.5, 250);
+    const CAM_OFFSET = new THREE.Vector3(0, 21.5, 21.5);
+    camera.position.copy(CAM_OFFSET);
+    camera.lookAt(0, 0, 0);
+
+    // Iluminação quente de sol baixo com sombras longas
+    const hemiLight = new THREE.HemisphereLight(0xffe6b3, 0x2f3b28, 0.7);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffcb7d, 1.55);
+    sunLight.position.set(-44, 23, 28);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 145;
+    const dShadow = 38;
+    sunLight.shadow.camera.left = -dShadow;
+    sunLight.shadow.camera.right = dShadow;
+    sunLight.shadow.camera.top = dShadow;
+    sunLight.shadow.camera.bottom = -dShadow;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    const rimLight = new THREE.DirectionalLight(0x7ca3b8, 0.34);
+    rimLight.position.set(30, 18, -32);
+    scene.add(rimLight);
+
+    // =========================================================================
+    // 6. TERRENO REAL COM RELEVO, TRILHAS, LAGOA E GRAMA ANIMADA PELO VENTO
+    // =========================================================================
+    const WORLD_LIMIT = 64;
+    const POND_CENTER = { x: -15, z: 15 };
+    const POND_RADIUS = 11.5;
+    const WATER_LEVEL = -0.55;
+
+    function distToSegment(px, pz, x1, z1, x2, z2) {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const l2 = dx * dx + dz * dz;
+      if (l2 === 0) return Math.hypot(px - x1, pz - z1);
+      let t = ((px - x1) * dx + (pz - z1) * dz) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), pz - (z1 + t * dz));
+    }
+
+    function getRoadFactor(x, z) {
+      const dWest = distToSegment(x, z, 0, 0, -37, 0);
+      const dEast = distToSegment(x, z, 0, 0, 39, 0);
+      const dNorth = distToSegment(x, z, 0, 0, 0, -54);
+      const dPond = distToSegment(x, z, 0, 0, -9, 9);
+      const dClear = Math.hypot(x, z) * 0.55;
+      const minD = Math.min(dWest, dEast, dNorth, dPond, dClear);
+      return Math.max(0, 1 - Math.max(0, minD - 2.2) / 2.8);
+    }
+
+    function getTerrainHeight(x, z) {
+      let h = Math.sin(x * 0.07) * Math.cos(z * 0.07) * 0.95 +
+              Math.sin(x * 0.16 + z * 0.11) * 0.32;
+
+      const road = getRoadFactor(x, z);
+      const clearDist = Math.hypot(x, z);
+      const clearFlat = Math.max(0, 1 - clearDist / 14);
+      h *= (1 - Math.max(road * 0.85, clearFlat * 0.92));
+
+      if (z < -30) {
+        h += Math.min(2.2, (-30 - z) * 0.065);
+      }
+
+      const pondDist = Math.hypot(x - POND_CENTER.x, z - POND_CENTER.z);
+      if (pondDist < POND_RADIUS + 4.5) {
+        const t = Math.max(0, 1 - pondDist / (POND_RADIUS + 4.5));
+        const smooth = t * t * (3 - 2 * t);
+        h -= smooth * 2.55;
+      }
+
+      return h;
+    }
+
+    function isInWater(x, z) {
+      return getTerrainHeight(x, z) < WATER_LEVEL + 0.08;
+    }
+
+    function createPaintedTerrainTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#d8d4c5";
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 3200; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = 3 + Math.random() * 14;
+        const shade = 205 + Math.floor(Math.random() * 38);
+        ctx.fillStyle = `rgba(${shade}, ${shade - 4}, ${shade - 12}, 0.18)`;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, r * 0.55, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(16, 16);
+      return tex;
+    }
+
+    function buildTerrain() {
+      const size = 180;
+      const segs = 128;
+      const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+      geo.rotateX(-Math.PI / 2);
+
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+
+      const cGrass = new THREE.Color(0x556b2f);
+      const cGrassWarm = new THREE.Color(0x6e7b32);
+      const cRoad = new THREE.Color(0x9a7144);
+      const cMud = new THREE.Color(0x3f4732);
+      const cFrost = new THREE.Color(0x5a6368);
+      const tmpColor = new THREE.Color();
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        const y = getTerrainHeight(x, z);
+        pos.setY(i, y);
+
+        const noise = (Math.sin(x * 0.25) * Math.cos(z * 0.25) + 1) * 0.5;
+        tmpColor.copy(cGrass).lerp(cGrassWarm, noise * 0.75);
+
+        if (z < -22) {
+          const frostT = Math.min(1, (-22 - z) / 26);
+          tmpColor.lerp(cFrost, frostT * 0.72);
+        }
+
+        const road = getRoadFactor(x, z);
+        if (road > 0.05) {
+          tmpColor.lerp(cRoad, Math.min(1, road * 1.15));
+        }
+
+        if (y < WATER_LEVEL + 0.45) {
+          const mudT = Math.min(1, (WATER_LEVEL + 0.45 - y) / 1.1);
+          tmpColor.lerp(cMud, mudT * 0.85);
+        }
+
+        colors[i * 3] = tmpColor.r;
+        colors[i * 3 + 1] = tmpColor.g;
+        colors[i * 3 + 2] = tmpColor.b;
+      }
+
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        map: createPaintedTerrainTexture(),
+        roughness: 0.92,
+        metalness: 0.02
+      });
+
+      const terrainMesh = new THREE.Mesh(geo, mat);
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+      return terrainMesh;
+    }
+    buildTerrain();
+
+    // Grama densa instanciada com vento em shader
+    const grassUniforms = { uTime: { value: 0 } };
+    function buildInstancedGrass() {
+      const bladeGeo = new THREE.BufferGeometry();
+      const verts = new Float32Array([
+        -0.14, 0, 0,   0.14, 0, 0,   0, 0.72, 0.05,
+        0, 0, -0.14,   0, 0, 0.14,   0.05, 0.68, 0,
+        -0.1, 0, 0.1,  0.1, 0, -0.1, -0.06, 0.58, 0.04
+      ]);
+      bladeGeo.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+      bladeGeo.computeVertexNormals();
+
+      const grassMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.85,
+        metalness: 0.0,
+        side: THREE.DoubleSide
+      });
+
+      grassMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = grassUniforms.uTime;
+        shader.vertexShader = "uniform float uTime;\n" + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+           vec4 instPos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+           float sway = sin(uTime * 2.1 + instPos.x * 0.45 + instPos.z * 0.35) * 0.16;
+           float gust = cos(uTime * 1.15 + instPos.x * 0.18) * 0.07;
+           float tip = smoothstep(0.05, 0.7, position.y);
+           transformed.x += (sway + gust) * tip;
+           transformed.z += sway * 0.5 * tip;`
+        );
+      };
+
+      const count = 4200;
+      const instMesh = new THREE.InstancedMesh(bladeGeo, grassMat, count);
+      instMesh.receiveShadow = true;
+
+      const dummy = new THREE.Object3D();
+      const col = new THREE.Color();
+      const cA = new THREE.Color(0x5b752f);
+      const cB = new THREE.Color(0x9a8f38);
+      const cC = new THREE.Color(0x6d7c6c);
+
+      let placed = 0;
+      let attempts = 0;
+      while (placed < count && attempts < count * 5) {
+        attempts++;
+        const x = (Math.random() - 0.5) * 124;
+        const z = (Math.random() - 0.5) * 124;
+        if (isInWater(x, z)) continue;
+        if (getRoadFactor(x, z) > 0.36) continue;
+        if (Math.hypot(x - 2.6, z - 1.8) < 2.6) continue;
+
+        const y = getTerrainHeight(x, z);
+        dummy.position.set(x, y - 0.03, z);
+        dummy.rotation.y = Math.random() * Math.PI * 2;
+        const s = 0.75 + Math.random() * 0.85;
+        dummy.scale.set(s, s * (0.85 + Math.random() * 0.5), s);
+        dummy.updateMatrix();
+        instMesh.setMatrixAt(placed, dummy.matrix);
+
+        if (z < -26) {
+          col.copy(cA).lerp(cC, 0.55 + Math.random() * 0.35);
+        } else {
+          col.copy(cA).lerp(cB, Math.random() * 0.65);
+        }
+        instMesh.setColorAt(placed, col);
+        placed++;
+      }
+      instMesh.count = placed;
+      instMesh.instanceMatrix.needsUpdate = true;
+      if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
+      scene.add(instMesh);
+    }
+    buildInstancedGrass();
+
+    // =========================================================================
+    // 7. ÁGUA ANIMADA DA LAGOA + PARTÍCULAS ATMOSFÉRICAS E EFEITOS DE FOGO
+    // =========================================================================
+    const waterUniforms = {
+      uTime: { value: 0 },
+      uSunDir: { value: new THREE.Vector3(-0.7, 0.45, 0.5).normalize() }
+    };
+
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: waterUniforms,
+      transparent: true,
+      vertexShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float wave = sin(p.x * 1.4 + uTime * 2.0) * 0.045 + cos(p.y * 1.6 + uTime * 1.6) * 0.04;
+          p.z += wave;
+          vec4 wp = modelMatrix * vec4(p, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uSunDir;
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        void main() {
+          float ripple = sin(vWorldPos.x * 2.2 + uTime * 2.4) * cos(vWorldPos.z * 2.1 - uTime * 1.9);
+          vec3 deepCol = vec3(0.08, 0.21, 0.27);
+          vec3 shallowCol = vec3(0.18, 0.38, 0.42);
+          float dist = length(vUv - 0.5) * 2.0;
+          vec3 col = mix(deepCol, shallowCol, smoothstep(0.2, 0.95, dist));
+          float spec = pow(max(0.0, 0.55 + ripple * 0.5), 6.0);
+          col += vec3(0.95, 0.78, 0.45) * spec * 0.48;
+          float foam = smoothstep(0.84, 0.98, dist) * 0.18;
+          col += vec3(0.65, 0.75, 0.72) * foam;
+          gl_FragColor = vec4(col, 0.86);
+        }
+      `
+    });
+
+    const waterMesh = new THREE.Mesh(new THREE.CircleGeometry(POND_RADIUS + 1.4, 48), waterMat);
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.set(POND_CENTER.x, WATER_LEVEL, POND_CENTER.z);
+    scene.add(waterMesh);
+
+    // Estruturas para animar barco, vitórias-régias, fogueira e tochas (todos modelos GLB)
+    let lakeBoatGLB = null;
+    const floatingLilyPads = [];
+    const flickeringLights = [];
+    const campfireParticles = [];
+
+    function attachCampfireFX(parentGroup) {
+      // Luz quente pulsante sobre o modelo 24-fogueira.glb
+      const fireLight = new THREE.PointLight(0xff8c38, 2.6, 16, 1.5);
+      fireLight.position.set(0, 1.35, 0);
+      parentGroup.add(fireLight);
+      flickeringLights.push({ light: fireLight, base: 2.5, amp: 0.45, speed: 11, phase: 0 });
+
+      // Partículas sutis de brasa e fumaça subindo da fogueira GLB
+      const emberGeo = new THREE.BoxGeometry(0.07, 0.07, 0.07);
+      const emberMat = new THREE.MeshBasicMaterial({ color: 0xffb84d });
+      const smokeGeo = new THREE.DodecahedronGeometry(0.16, 0);
+      const smokeMat = new THREE.MeshBasicMaterial({ color: 0x999288, transparent: true, opacity: 0.28 });
+
+      for (let i = 0; i < 14; i++) {
+        const isSmoke = i >= 9;
+        const p = new THREE.Mesh(isSmoke ? smokeGeo : emberGeo, isSmoke ? smokeMat : emberMat);
+        p.userData = {
+          isSmoke,
+          phase: Math.random() * 6.28,
+          speed: isSmoke ? (0.45 + Math.random() * 0.35) : (0.85 + Math.random() * 0.85),
+          rad: 0.14 + Math.random() * 0.32
+        };
+        parentGroup.add(p);
+        campfireParticles.push(p);
+      }
+    }
+
+    function buildAmbientParticles() {
+      const geo = new THREE.BufferGeometry();
+      const count = 160;
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const cGold = new THREE.Color(0xffe18c);
+      const cAsh = new THREE.Color(0xb8c4cc);
+
+      for (let i = 0; i < count; i++) {
+        const x = (Math.random() - 0.5) * 100;
+        const z = (Math.random() - 0.5) * 110 - 8;
+        const y = getTerrainHeight(x, z) + 0.6 + Math.random() * 4.5;
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+        const col = z < -25 ? cAsh : cGold;
+        colors[i * 3] = col.r;
+        colors[i * 3 + 1] = col.g;
+        colors[i * 3 + 2] = col.b;
+      }
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      const mat = new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, opacity: 0.78 });
+      scene.add(new THREE.Points(geo, mat));
+    }
+    buildAmbientParticles();
+
+    // =========================================================================
+    // 8. CARREGADOR DE GLBs COM CACHE, NORMALIZAÇÃO POR BOX3 E AVISO DE ERROS
+    // =========================================================================
+    function normalizeModelToHeight(root, targetHeight) {
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const h = Math.max(size.y, 0.001);
+      const scale = targetHeight / h;
+      root.scale.multiplyScalar(scale);
+
+      root.updateMatrixWorld(true);
+      const boxAfter = new THREE.Box3().setFromObject(root);
+      const center = new THREE.Vector3();
+      boxAfter.getCenter(center);
+
+      const wrapper = new THREE.Group();
+      root.position.x -= center.x;
+      root.position.z -= center.z;
+      root.position.y -= boxAfter.min.y;
+      wrapper.add(root);
+
+      root.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+      return wrapper;
+    }
+
+    function loadGLB(url, label, forceFresh = false) {
+      if (!forceFresh && gltfCache.has(url)) {
+        return Promise.resolve(gltfCache.get(url));
+      }
+      return new Promise((resolve) => {
+        gltfLoader.load(
+          url,
+          (gltf) => {
+            if (!forceFresh) gltfCache.set(url, gltf);
+            resolve(gltf);
+          },
+          undefined,
+          (err) => {
+            console.error("Falha ao carregar GLB:", label, url, err);
+            if (!failedModels.some(f => f.url === url)) {
+              failedModels.push({ name: label, url });
+              addModelAlert(`Falha ao carregar modelo 3D "${label}" (${url}). Nenhum substituto de código foi criado.`, "error");
+            }
+            resolve(null);
+          }
+        );
+      });
+    }
+
+    // =========================================================================
+    // 9. PERSONAGEM JOGÁVEL KAELEN + RIG MIXAMO (45 OSSOS)
+    // =========================================================================
+    const player = {
+      root: new THREE.Group(),
+      model: null,
+      bones: {},
+      baseRots: {},
+      pos: new THREE.Vector3(0, 0, 2.5),
+      velY: 0,
+      onGround: true,
+      facing: Math.PI,
+      speed: 7.4,
+      walkPhase: 0,
+      castAnim: 0,
+      invuln: 0
+    };
+    player.pos.y = getTerrainHeight(player.pos.x, player.pos.z);
+    player.root.position.copy(player.pos);
+    scene.add(player.root);
+
+    function mapMixamoBones(root) {
+      const found = {};
+      const base = {};
+      const matchers = [
+        ["hips", /hips/i],
+        ["spine", /spine(?!1|2)/i],
+        ["spine1", /spine1/i],
+        ["leftUpLeg", /left.*upleg|upleg.*l/i],
+        ["rightUpLeg", /right.*upleg|upleg.*r/i],
+        ["leftLeg", /left.*(?<!up)leg|(?<!up)leg.*l/i],
+        ["rightLeg", /right.*(?<!up)leg|(?<!up)leg.*r/i],
+        ["leftArm", /left.*(?<!fore)arm|(?<!fore)arm.*l/i],
+        ["rightArm", /right.*(?<!fore)arm|(?<!fore)arm.*r/i],
+        ["leftForeArm", /left.*forearm|forearm.*l/i],
+        ["rightForeArm", /right.*forearm|forearm.*r/i],
+        ["head", /head/i]
+      ];
+
+      root.traverse((obj) => {
+        if (!obj.isBone) return;
+        for (const [key, rx] of matchers) {
+          if (!found[key] && rx.test(obj.name)) {
+            found[key] = obj;
+            base[key] = { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z, py: obj.position.y };
+          }
+        }
+      });
+
+      player.bones = found;
+      player.baseRots = base;
+    }
+
+    function animateKaelenSkeleton(dt, isMoving, moveSpeedRatio) {
+      const b = player.bones;
+      const base = player.baseRots;
+      if (!b || Object.keys(b).length === 0) return;
+
+      const t = performance.now() * 0.001;
+      if (player.castAnim > 0) player.castAnim = Math.max(0, player.castAnim - dt * 2.6);
+
+      if (isMoving && player.onGround) {
+        player.walkPhase += dt * (9.5 * Math.max(0.55, moveSpeedRatio));
+      } else {
+        player.walkPhase += dt * 1.4;
+      }
+
+      const w = player.walkPhase;
+      const amp = (isMoving && player.onGround) ? Math.min(1, moveSpeedRatio) : 0;
+
+      // Pernas (coxas e joelhos)
+      if (b.leftUpLeg) {
+        const swing = Math.sin(w) * 0.58 * amp + (!player.onGround ? -0.35 : 0);
+        b.leftUpLeg.rotation.x = THREE.MathUtils.lerp(b.leftUpLeg.rotation.x, base.leftUpLeg.x + swing, dt * 14);
+      }
+      if (b.rightUpLeg) {
+        const swing = -Math.sin(w) * 0.58 * amp + (!player.onGround ? 0.2 : 0);
+        b.rightUpLeg.rotation.x = THREE.MathUtils.lerp(b.rightUpLeg.rotation.x, base.rightUpLeg.x + swing, dt * 14);
+      }
+      if (b.leftLeg) {
+        const knee = Math.max(0, -Math.sin(w)) * 0.62 * amp + (!player.onGround ? 0.55 : 0);
+        b.leftLeg.rotation.x = THREE.MathUtils.lerp(b.leftLeg.rotation.x, base.leftLeg.x + knee, dt * 14);
+      }
+      if (b.rightLeg) {
+        const knee = Math.max(0, Math.sin(w)) * 0.62 * amp + (!player.onGround ? 0.35 : 0);
+        b.rightLeg.rotation.x = THREE.MathUtils.lerp(b.rightLeg.rotation.x, base.rightLeg.x + knee, dt * 14);
+      }
+
+      // Braços (opostos às pernas + gesto de conjuração)
+      if (b.leftArm) {
+        const armSwing = -Math.sin(w) * 0.42 * amp;
+        const castLift = player.castAnim * 0.55;
+        b.leftArm.rotation.x = THREE.MathUtils.lerp(b.leftArm.rotation.x, base.leftArm.x + armSwing - castLift, dt * 14);
+      }
+      if (b.rightArm) {
+        const armSwing = Math.sin(w) * 0.42 * amp;
+        const castLift = player.castAnim * 0.95;
+        b.rightArm.rotation.x = THREE.MathUtils.lerp(b.rightArm.rotation.x, base.rightArm.x + armSwing - castLift, dt * 16);
+      }
+      if (b.leftForeArm) {
+        const flex = 0.16 * amp + player.castAnim * 0.3;
+        b.leftForeArm.rotation.x = THREE.MathUtils.lerp(b.leftForeArm.rotation.x, base.leftForeArm.x - flex, dt * 12);
+      }
+      if (b.rightForeArm) {
+        const flex = 0.16 * amp + player.castAnim * 0.45;
+        b.rightForeArm.rotation.x = THREE.MathUtils.lerp(b.rightForeArm.rotation.x, base.rightForeArm.x - flex, dt * 12);
+      }
+
+      // Tronco, Spine1 e Quadril (respiração em idle + leve balanço ao andar)
+      if (b.spine) {
+        const breath = Math.sin(t * 2.2) * 0.03;
+        const twist = Math.sin(w) * 0.09 * amp;
+        b.spine.rotation.x = base.spine.x + breath + (amp * 0.07);
+        b.spine.rotation.y = base.spine.y + twist;
+      }
+      if (b.spine1) {
+        b.spine1.rotation.x = base.spine1.x + Math.sin(t * 2.2 + 0.4) * 0.02;
+      }
+      if (b.hips) {
+        const bob = Math.abs(Math.sin(w)) * 0.035 * amp;
+        b.hips.position.y = base.hips.py + bob;
+      }
+    }
+
+    // =========================================================================
+    // 10. ENTIDADES INTERAGÍVEIS, INIMIGOS E PROJÉTEIS MÁGICOS
+    // =========================================================================
+    const interactables = [];
+    const enemies = [];
+    const projectiles = [];
+    const fxList = [];
+    const colliders = [];
+
+    function addCollider(x, z, r) {
+      colliders.push({ x, z, r });
+    }
+
+    function createEnemyBarDOM(enemy) {
+      const div = document.createElement("div");
+      div.className = "enemy-hp-tag";
+      div.innerHTML = `
+        <div class="enemy-hp-name">${enemy.name}</div>
+        <div class="enemy-hp-track"><div class="enemy-hp-fill"></div></div>
+        <div class="enemy-hp-nums">${enemy.hp}/${enemy.maxHp}</div>
+        <div class="enemy-status-row"></div>
+      `;
+      elEnemyBarsLayer.appendChild(div);
+      enemy.barEl = div;
+      enemy.barFill = div.querySelector(".enemy-hp-fill");
+      enemy.barNums = div.querySelector(".enemy-hp-nums");
+      enemy.barStatus = div.querySelector(".enemy-status-row");
+    }
+
+    function spawnEnemy({ id, name, maxHp, x, z, scaleHeight, speed, attackDmg, isBoss, tintPurple, glbScene }) {
+      const y = getTerrainHeight(x, z);
+      const wrapper = normalizeModelToHeight(glbScene, scaleHeight);
+      wrapper.position.set(x, y, z);
+
+      if (tintPurple) {
+        const aura = new THREE.PointLight(0xa35cff, 2.0, 12);
+        aura.position.set(0, scaleHeight * 0.6, 0);
+        wrapper.add(aura);
+      }
+
+      scene.add(wrapper);
+
+      const enemy = {
+        id,
+        name,
+        hp: maxHp,
+        maxHp,
+        alive: true,
+        isBoss: !!isBoss,
+        root: wrapper,
+        home: new THREE.Vector3(x, y, z),
+        pos: new THREE.Vector3(x, y, z),
+        height: scaleHeight,
+        speed,
+        attackDmg,
+        attackCd: 0,
+        stunTimer: 0,
+        rootTimer: 0,
+        hitFlash: 0,
+        patrolAngle: Math.random() * Math.PI * 2,
+        vineRing: null
+      };
+      createEnemyBarDOM(enemy);
+      enemies.push(enemy);
+      return enemy;
+    }
+
+    async function trySpawnForestSpirits() {
+      if (!SPIRIT_URL || SPIRIT_URL.trim() === "") {
+        addModelAlert("Espíritos da Floresta (3× 78 HP): aguardando modelo 3D (SPIRIT_URL). Eles chegam na próxima versão.", "info");
+        return;
+      }
+      const spiritSpots = [
+        { id: "spirit_1", name: "Espírito da Floresta", x: -18, z: -8 },
+        { id: "spirit_2", name: "Espírito da Floresta", x: 17, z: 9 },
+        { id: "spirit_3", name: "Espírito da Floresta", x: 9, z: -22 }
+      ];
+      for (const sp of spiritSpots) {
+        const gltf = await loadGLB(SPIRIT_URL, sp.name, true);
+        if (gltf && gltf.scene) {
+          spawnEnemy({
+            id: sp.id,
+            name: sp.name,
+            maxHp: 78,
+            x: sp.x,
+            z: sp.z,
+            scaleHeight: 2.1,
+            speed: 3.4,
+            attackDmg: 10,
+            isBoss: false,
+            tintPurple: false,
+            glbScene: gltf.scene
+          });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 11. CONSTRUÇÃO DO MUNDO COM OS 23 MODELOS GLB (CLONAGEM OTIMIZADA)
+    // =========================================================================
+    const animatedProps = [];
+
+    function placeProp(templateScene, x, z, targetHeight, rotY = 0, colliderRadius = 0, fixedY = null) {
+      if (!templateScene) return null;
+      const clone = templateScene.clone(true);
+      const wrap = normalizeModelToHeight(clone, targetHeight);
+      const y = (fixedY !== null) ? fixedY : getTerrainHeight(x, z);
+      wrap.position.set(x, y, z);
+      wrap.rotation.y = rotY;
+      scene.add(wrap);
+      if (colliderRadius > 0) addCollider(x, z, colliderRadius);
+      return wrap;
+    }
+
+    function placeTorch(templateScene, x, z, rotY = 0, withPointLight = false) {
+      const torch = placeProp(templateScene, x, z, 2.05, rotY, 0.35);
+      if (torch && withPointLight) {
+        const tl = new THREE.PointLight(0xff9a3c, 1.5, 11, 1.7);
+        tl.position.set(0, 2.1, 0);
+        torch.add(tl);
+        flickeringLights.push({ light: tl, base: 1.45, amp: 0.32, speed: 9 + Math.random() * 4, phase: Math.random() * 6.28 });
+      }
+      return torch;
+    }
+
+    async function loadAllAssetsAndBuildWorld() {
+      // Cada URL de cenário é carregada UMA única vez no cache; personagens com rig/instância própria usam fresh: true
+      const queue = [
+        // Personagens (3)
+        { key: "kaelen", label: "Kaelen (Bruxo)", url: MODEL_URLS.kaelen, fresh: true },
+        { key: "sylphie", label: "Sylphie", url: MODEL_URLS.sylphie, fresh: true },
+        { key: "golem1", label: "Golem de Pedra", url: MODEL_URLS.golem, fresh: true },
+        { key: "golem2", label: "Guardião da Ravina", url: MODEL_URLS.golem, fresh: true },
+        // Cenário original (12)
+        { key: "cabana", label: "Cabana", url: MODEL_URLS.cabana },
+        { key: "arvore", label: "Árvore de Myrwood", url: MODEL_URLS.arvore },
+        { key: "casaAldeia", label: "Casa da Aldeia", url: MODEL_URLS.casaAldeia },
+        { key: "cogumelo", label: "Cogumelo Luminoso", url: MODEL_URLS.cogumelo },
+        { key: "grimorio", label: "Grimório", url: MODEL_URLS.grimorio },
+        { key: "cristal", label: "Cristal de Mana", url: MODEL_URLS.cristal },
+        { key: "portal", label: "Portal Mágico", url: MODEL_URLS.portal },
+        { key: "torre", label: "Torre de Vigia", url: MODEL_URLS.torre },
+        { key: "ruinas", label: "Ruínas com Arco", url: MODEL_URLS.ruinas },
+        { key: "jaula", label: "Jaula de Madeira", url: MODEL_URLS.jaula },
+        { key: "barraca", label: "Barraca de Lona", url: MODEL_URLS.barraca },
+        { key: "estacas", label: "Estacas de Madeira", url: MODEL_URLS.estacas },
+        // Novos 8 modelos de cenário da Tripo AI
+        { key: "barco", label: "Barco de Madeira", url: MODEL_URLS.barco },
+        { key: "pier", label: "Píer de Madeira", url: MODEL_URLS.pier },
+        { key: "banco", label: "Banco de Madeira", url: MODEL_URLS.banco },
+        { key: "pedrasMusgo", label: "Pedras com Musgo", url: MODEL_URLS.pedrasMusgo },
+        { key: "fogueira", label: "Fogueira", url: MODEL_URLS.fogueira },
+        { key: "bau", label: "Baú de Madeira", url: MODEL_URLS.bau },
+        { key: "tocha", label: "Tocha", url: MODEL_URLS.tocha },
+        { key: "vitoriasRegias", label: "Vitórias-Régias", url: MODEL_URLS.vitoriasRegias }
+      ];
+
+      const loaded = {};
+      let done = 0;
+
+      await Promise.all(queue.map(async (item) => {
+        const gltf = await loadGLB(item.url, item.label, !!item.fresh);
+        loaded[item.key] = gltf;
+        done++;
+        const pct = Math.round((done / queue.length) * 100);
+        elProgressFill.style.width = pct + "%";
+        elLoadingStatus.textContent = `Carregando Myrwood (${done}/${queue.length}): ${item.label}...`;
+      }));
+
+      // 1) KAELEN (Jogador) — ZERO código substituto
+      if (loaded.kaelen && loaded.kaelen.scene) {
+        const kWrap = normalizeModelToHeight(loaded.kaelen.scene, 1.95);
+        player.model = kWrap;
+        player.root.add(kWrap);
+        mapMixamoBones(kWrap);
+      }
+
+      // 2) SYLPHIE (Santuário a Oeste)
+      if (loaded.sylphie && loaded.sylphie.scene) {
+        const sx = -36, sz = 0;
+        const sWrap = normalizeModelToHeight(loaded.sylphie.scene, 2.25);
+        const sy = getTerrainHeight(sx, sz);
+        sWrap.position.set(sx, sy + 0.15, sz);
+        sWrap.rotation.y = Math.PI * 0.5;
+        const sylLight = new THREE.PointLight(0x88ffbd, 1.8, 12);
+        sylLight.position.set(0, 1.4, 0);
+        sWrap.add(sylLight);
+        scene.add(sWrap);
+        animatedProps.push({ obj: sWrap, baseY: sy + 0.15, type: "float", phase: 0 });
+      }
+      if (loaded.ruinas) {
+        placeProp(loaded.ruinas.scene, -41.5, 0, 6.2, Math.PI * 0.5, 1.8);
+      }
+      interactables.push({
+        id: "sylphie",
+        label: "Falar com Sylphie",
+        pos: new THREE.Vector3(-36, getTerrainHeight(-36, 0), 0),
+        radius: 4.0,
+        active: () => true,
+        action: () => {
+          sfx.pickup();
+          state.talkedSylphie = true;
+          if (state.chapter < 4) advanceChapterTo(4);
+          if (!state.pages.light) {
+            openDialog(
+              "Santuário da Sylphie",
+              "Sylphie, Guardiã do Orvalho",
+              "Kaelen... a Geada Cinzenta enviada por Malakor está apagando o coração de Myrwood. Mirella seguiu rumo às Ruínas do Véu Negro ao norte. Leve a Página da Luz ao lado do altar para atordoar os colossos de pedra, depois busque a Cura em Oakhaven (leste) e o Cipó na Estrada do Portal (norte)."
+            );
+          } else if (state.pages.light && state.pages.heal && state.pages.vine) {
+            openDialog(
+              "Bênção do Orvalho",
+              "Sylphie, Guardiã do Orvalho",
+              "Você reuniu todas as páginas do Grimório! Minha bênção segue com você até o Portal Mágico ao norte. Derrote o Guardião da Ravina e escolha com sabedoria o destino de Mirella e de Myrwood."
+            );
+          } else {
+            openDialog(
+              "Santuário da Sylphie",
+              "Sylphie, Guardiã do Orvalho",
+              "Continue reunindo as páginas do Grimório: Oakhaven guarda a Cura a leste, e a Estrada do Portal esconde o Cipó ao norte."
+            );
+          }
+        }
+      });
+
+      // 3) INIMIGOS: Golem de Pedra (145 HP) & Guardião da Ravina (185 HP)
+      if (loaded.golem1 && loaded.golem1.scene) {
+        spawnEnemy({
+          id: "golem_oakhaven",
+          name: "Golem de Pedra",
+          maxHp: 145,
+          x: 29,
+          z: 2.2,
+          scaleHeight: 3.1,
+          speed: 3.1,
+          attackDmg: 14,
+          isBoss: false,
+          tintPurple: false,
+          glbScene: loaded.golem1.scene
+        });
+      }
+      if (loaded.golem2 && loaded.golem2.scene) {
+        spawnEnemy({
+          id: "guardian_ravina",
+          name: "Guardião da Ravina",
+          maxHp: 185,
+          x: 0,
+          z: -41,
+          scaleHeight: 3.9,
+          speed: 3.45,
+          attackDmg: 18,
+          isBoss: true,
+          tintPurple: true,
+          glbScene: loaded.golem2.scene
+        });
+      }
+
+      // Espíritos da Floresta (3× 78 HP via SPIRIT_URL)
+      await trySpawnForestSpirits();
+
+      // 4) LAGOA A SUDOESTE: Píer GLB, Barco GLB e Vitórias-Régias GLB
+      if (loaded.pier) {
+        placeProp(loaded.pier.scene, -10.8, 11.2, 2.35, Math.PI * 0.75, 0, WATER_LEVEL - 0.15);
+      }
+      if (loaded.barco) {
+        lakeBoatGLB = placeProp(loaded.barco.scene, POND_CENTER.x + 1.8, POND_CENTER.z + 2.2, 1.35, 0.85, 0, WATER_LEVEL - 0.08);
+      }
+      if (loaded.vitoriasRegias) {
+        const lilySpots = [
+          [-18.2, 17.5, 0.42, 0.2], [-15.8, 19.6, 0.35, 1.4], [-19.8, 14.0, 0.45, 2.7],
+          [-13.0, 20.2, 0.38, 0.9], [-17.6, 11.0, 0.36, 4.1], [-21.0, 16.8, 0.32, 5.2],
+          [-12.2, 17.4, 0.34, 3.0]
+        ];
+        lilySpots.forEach(([lx, lz, lh, lrot], idx) => {
+          const pad = placeProp(loaded.vitoriasRegias.scene, lx, lz, lh, lrot, 0, WATER_LEVEL + 0.02);
+          if (pad) floatingLilyPads.push({ obj: pad, baseY: WATER_LEVEL + 0.02, phase: idx * 1.15 });
+        });
+      }
+
+      // 5) CLAREIRA CENTRAL: Cabana, Fogueira GLB, Barraca, Banco, Baú Interativo e Tochas
+      if (loaded.cabana) placeProp(loaded.cabana.scene, -5.8, -5.8, 5.4, 0.65, 2.6);
+      if (loaded.barraca) placeProp(loaded.barraca.scene, 4.8, 4.6, 2.5, -0.7, 1.3);
+      if (loaded.fogueira) {
+        const campGLB = placeProp(loaded.fogueira.scene, 2.6, 1.8, 1.15, 0.4, 0.9);
+        if (campGLB) attachCampfireFX(campGLB);
+      }
+      if (loaded.banco) {
+        placeProp(loaded.banco.scene, -2.5, -3.2, 1.05, 0.55, 0.85);
+      }
+      if (loaded.bau) {
+        placeProp(loaded.bau.scene, 3.1, 3.8, 1.0, -0.6, 0.75);
+        interactables.push({
+          id: "chest_clareira",
+          label: "Abrir Baú de Suprimentos",
+          pos: new THREE.Vector3(3.1, getTerrainHeight(3.1, 3.8), 3.8),
+          radius: 2.9,
+          active: () => !state.chestsOpened.clareira,
+          action: () => {
+            sfx.pickup();
+            state.chestsOpened.clareira = true;
+            state.hp = state.maxHp;
+            state.mana = state.maxMana;
+            updateHUD();
+            openDialog(
+              "Baú da Clareira",
+              "Diário de Kaelen",
+              "Você encontrou frascos de orvalho destilado e uma anotação antiga de Mirella sobre a Ordem do Eclipse. Sua Vida e Mana foram totalmente restauradas!"
+            );
+          }
+        });
+      }
+      if (loaded.tocha) {
+        // Tochas na clareira, entrada do píer e marcos das trilhas
+        placeTorch(loaded.tocha.scene, -7.8, 8.2, 0.4, true);
+        placeTorch(loaded.tocha.scene, -3.2, -1.8, 0.2, true);
+        placeTorch(loaded.tocha.scene, 7.2, -1.6, -0.3, true);
+        placeTorch(loaded.tocha.scene, -2.8, -11.5, 0.1, false);
+        placeTorch(loaded.tocha.scene, -16.5, -2.8, 0.5, false);
+      }
+
+      // Pista de Mirella no Píer
+      interactables.push({
+        id: "pier_clue",
+        label: "Inspecionar Pista de Mirella",
+        pos: new THREE.Vector3(-9.5, getTerrainHeight(-9.5, 10.5), 10.5),
+        radius: 3.6,
+        active: () => !state.inspectedPier,
+        action: () => {
+          sfx.pickup();
+          state.inspectedPier = true;
+          openDialog(
+            "Pista à Beira da Lagoa",
+            "Bilhete de Mirella",
+            "\"Kaelen, se encontrar isto: a Ordem do Eclipse avançou pela estrada norte. Procure Sylphie no santuário a oeste primeiro — você precisará das páginas perdidas do Grimório para sobreviver às Ruínas do Véu Negro.\"",
+            () => {
+              if (state.chapter < 2) advanceChapterTo(2);
+            }
+          );
+        }
+      });
+
+      // 6) ALDEIA DE OAKHAVEN (Leste): Casas, Torre, Estacas, Banco, Baú Interativo e Tochas
+      if (loaded.casaAldeia) {
+        placeProp(loaded.casaAldeia.scene, 37, 8, 5.6, -2.3, 2.6);
+        placeProp(loaded.casaAldeia.scene, 43, 1.5, 5.8, -1.7, 2.6);
+        placeProp(loaded.casaAldeia.scene, 35, -9, 5.4, -0.8, 2.5);
+      }
+      if (loaded.torre) placeProp(loaded.torre.scene, 24, -8.5, 8.2, -0.4, 2.1);
+      if (loaded.estacas) {
+        placeProp(loaded.estacas.scene, 23, 5.5, 2.0, 0.3, 1.1);
+        placeProp(loaded.estacas.scene, 23.5, 8.2, 2.0, 0.5, 1.1);
+      }
+      if (loaded.banco) {
+        placeProp(loaded.banco.scene, 35.5, 3.8, 1.05, -1.2, 0.85);
+      }
+      if (loaded.bau) {
+        placeProp(loaded.bau.scene, 39.2, 5.4, 1.0, -2.1, 0.75);
+        interactables.push({
+          id: "chest_oakhaven",
+          label: "Abrir Baú de Oakhaven",
+          pos: new THREE.Vector3(39.2, getTerrainHeight(39.2, 5.4), 5.4),
+          radius: 2.9,
+          active: () => !state.chestsOpened.oakhaven,
+          action: () => {
+            sfx.pickup();
+            state.chestsOpened.oakhaven = true;
+            state.mana = state.maxMana;
+            state.hp = Math.min(state.maxHp, state.hp + 45);
+            updateHUD();
+            openDialog(
+              "Baú de Oakhaven",
+              "Suprimentos da Aldeia",
+              "Os aldeões de Oakhaven deixaram elixires arcanos e um pergaminho alertando sobre o Guardião da Ravina ao norte. Mana cheia e +45 de Vida!"
+            );
+          }
+        });
+      }
+      if (loaded.tocha) {
+        placeTorch(loaded.tocha.scene, 26.5, -3.5, 0, true);
+        placeTorch(loaded.tocha.scene, 36.2, -3.2, 0.5, true);
+      }
+
+      // 7) ESTRADA DO PORTAL & RUÍNAS DO VÉU NEGRO (Norte)
+      if (loaded.ruinas) {
+        placeProp(loaded.ruinas.scene, 0, -47, 7.6, 0, 0);
+        placeProp(loaded.ruinas.scene, -11, -44, 5.8, 0.7, 2.0);
+        placeProp(loaded.ruinas.scene, 11, -44, 5.8, -0.7, 2.0);
+      }
+      if (loaded.jaula) placeProp(loaded.jaula.scene, 6.2, -31, 2.8, -0.5, 1.4);
+      if (loaded.barraca) placeProp(loaded.barraca.scene, 9.2, -28.5, 2.5, -1.1, 1.3);
+      if (loaded.estacas) {
+        placeProp(loaded.estacas.scene, -7.2, -26, 2.1, 0.2, 1.1);
+        placeProp(loaded.estacas.scene, 7.5, -24.5, 2.1, -0.3, 1.1);
+      }
+      if (loaded.tocha) {
+        placeTorch(loaded.tocha.scene, -4.5, -45.5, 0, true);
+        placeTorch(loaded.tocha.scene, 4.5, -45.5, 0, false);
+      }
+
+      interactables.push({
+        id: "cage_clue",
+        label: "Inspecionar Jaula da Ordem",
+        pos: new THREE.Vector3(6.2, getTerrainHeight(6.2, -31), -31),
+        radius: 3.6,
+        active: () => !state.inspectedCage,
+        action: () => {
+          sfx.pickup();
+          state.inspectedCage = true;
+          openDialog(
+            "Acampamento da Ordem do Eclipse",
+            "Kaelen",
+            "A jaula está vazia, mas reconheço o broche de Mirella preso às grades. Malakor a levou através do arco de pedra até o Portal Mágico! Preciso derrotar o Guardião da Ravina."
+          );
+        }
+      });
+
+      if (loaded.portal) {
+        const pWrap = placeProp(loaded.portal.scene, 0, -54.5, 6.8, 0, 2.0);
+        if (pWrap) {
+          const pLight = new THREE.PointLight(0x9b6dff, 2.8, 18);
+          pLight.position.set(0, 3.2, 0.6);
+          pWrap.add(pLight);
+        }
+      }
+      interactables.push({
+        id: "magic_portal",
+        label: "Ativar Portal Mágico",
+        pos: new THREE.Vector3(0, getTerrainHeight(0, -54.5), -54.5),
+        radius: 5.2,
+        active: () => true,
+        action: () => {
+          if (!state.guardianDefeated) {
+            showToast("Derrote o Guardião da Ravina antes de ativar o Portal!");
+            return;
+          }
+          advanceChapterTo(11);
+          state.paused = true;
+          document.getElementById("ending-choice-modal").classList.add("open");
+        }
+      });
+
+      // 8) PEDRAS COM MUSGO GLB (espalhadas naturalmente por todo o mundo)
+      if (loaded.pedrasMusgo) {
+        const rockSpots = [
+          // Clareira & Margem da Lagoa
+          [-8.2, 5.2, 1.35, 0.4], [7.8, 7.2, 1.6, 1.8], [-3.8, 12.2, 1.45, 2.5],
+          [-23.5, 13.8, 1.9, 0.9], [9.5, -5.5, 1.25, 3.1],
+          // Trilha Oeste & Santuário da Sylphie
+          [-16.5, 4.2, 1.4, 1.2], [-27.5, -5.5, 1.7, 2.1], [-34.5, 7.2, 1.55, 0.7],
+          [-42.5, -5.2, 1.85, 4.0],
+          // Trilha Leste & Oakhaven
+          [16.2, -4.8, 1.5, 0.6], [26.8, 7.5, 1.65, 2.9], [42.5, -8.5, 1.75, 1.4],
+          // Estrada do Portal & Ravina
+          [-6.8, -16.5, 1.6, 0.3], [7.8, -19.5, 1.8, 2.2], [-10.5, -36.5, 2.1, 1.1],
+          [10.2, -37.5, 2.0, 3.7], [-8.5, -52.0, 2.2, 0.8], [8.8, -51.5, 2.15, 2.4]
+        ];
+        rockSpots.forEach(([rx, rz, rh, rrot]) => {
+          placeProp(loaded.pedrasMusgo.scene, rx, rz, rh, rrot, rh * 0.55);
+        });
+      }
+
+      // 9) 3 PÁGINAS DO GRIMÓRIO (09-grimorio.glb)
+      const pagesConfig = [
+        { key: "light", title: "Página 1 — Feitiço de Luz", x: -39, z: -4.5, chapNext: 5, msg: "Você aprendeu LUZ (Tecla 2)! Causa 22 de dano solar e atordoa inimigos por 2,5s." },
+        { key: "heal",  title: "Página 2 — Feitiço de Cura", x: 40, z: -5, chapNext: 8, msg: "Você aprendeu CURA (Tecla 3)! Restaura +30 de vida em combate." },
+        { key: "vine",  title: "Página 3 — Feitiço de Cipó", x: -5, z: -32, chapNext: 10, msg: "Você aprendeu CIPÓ (Tecla 4)! Prende inimigos no lugar por 3,5s com raízes mágicas." }
+      ];
+
+      pagesConfig.forEach((pg, idx) => {
+        let meshRef = null;
+        if (loaded.grimorio) {
+          meshRef = placeProp(loaded.grimorio.scene, pg.x, pg.z, 1.15, 0, 0);
+          if (meshRef) {
+            const baseY = getTerrainHeight(pg.x, pg.z) + 0.85;
+            meshRef.position.y = baseY;
+            const gLight = new THREE.PointLight(0xffdd78, 2.0, 9);
+            gLight.position.set(0, 0.6, 0);
+            meshRef.add(gLight);
+            animatedProps.push({ obj: meshRef, baseY, type: "spinFloat", phase: idx * 2.1 });
+          }
+        }
+        interactables.push({
+          id: "page_" + pg.key,
+          label: "Pegar " + pg.title,
+          pos: new THREE.Vector3(pg.x, getTerrainHeight(pg.x, pg.z), pg.z),
+          radius: 3.3,
+          active: () => !state.pages[pg.key],
+          action: () => {
+            sfx.pickup();
+            state.pages[pg.key] = true;
+            if (meshRef) meshRef.visible = false;
+            updateHUD();
+            openDialog(pg.title, "Grimório de Myrwood", pg.msg, () => {
+              if (state.chapter < pg.chapNext) advanceChapterTo(pg.chapNext);
+            });
+          }
+        });
+      });
+
+      // 10) CRISTAIS DE MANA (10-cristal-mana.glb)
+      const crystalSpots = [
+        [-31, 4.5], [-40, 4.5], [14, -4.5], [33, -3.5], [3.5, -20], [-6.5, -40]
+      ];
+      crystalSpots.forEach(([cx, cz], idx) => {
+        let cMesh = null;
+        if (loaded.cristal) {
+          cMesh = placeProp(loaded.cristal.scene, cx, cz, 1.45, idx * 0.9, 0);
+          if (cMesh) {
+            const cLight = new THREE.PointLight(0x5ec8ff, 1.4, 8);
+            cLight.position.set(0, 0.9, 0);
+            cMesh.add(cLight);
+          }
+        }
+        const crystalState = { ready: true, respawnAt: 0 };
+        interactables.push({
+          id: "crystal_" + idx,
+          label: "Absorver Cristal de Mana",
+          pos: new THREE.Vector3(cx, getTerrainHeight(cx, cz), cz),
+          radius: 2.8,
+          active: () => {
+            if (!crystalState.ready && performance.now() > crystalState.respawnAt) {
+              crystalState.ready = true;
+              if (cMesh) cMesh.visible = true;
+            }
+            return crystalState.ready;
+          },
+          action: () => {
+            sfx.heal();
+            state.mana = Math.min(state.maxMana, state.mana + 45);
+            state.hp = Math.min(state.maxHp, state.hp + 20);
+            crystalState.ready = false;
+            crystalState.respawnAt = performance.now() + 25000;
+            if (cMesh) cMesh.visible = false;
+            showToast("Cristal absorvido: +45 Mana, +20 Vida");
+            updateHUD();
+          }
+        });
+      });
+
+      // 11) COGUMELOS LUMINOSOS (09-cogumelo-luminoso.glb)
+      if (loaded.cogumelo) {
+        const shrooms = [
+          [-33, -4.5, 0.9], [-39, 3.2, 1.1], [-42, -1.5, 0.85], [-34, 5.2, 0.95],
+          [-24, 11, 0.8], [-11, 22, 0.9], [-7, 17, 0.75], [38, -7, 0.85]
+        ];
+        shrooms.forEach(([mx, mz, h]) => {
+          placeProp(loaded.cogumelo.scene, mx, mz, h, Math.random() * 6.28, 0);
+        });
+      }
+
+      // 12) ÁRVORES DE MYRWOOD (03-arvore-myrwood.glb) — moldura aberta para a câmera
+      if (loaded.arvore) {
+        const treeSpots = [
+          [-13, -9, 7.2], [-18, -5, 6.8], [10, -10, 7.5], [14, 9, 6.6],
+          [7, 14, 7.0], [-4, 17, 6.4], [-25, 19, 7.4], [-26, 7, 6.8],
+          [-22, -7, 7.6], [-29, -9, 7.2], [-44, -8, 8.0], [-46, 2, 7.8],
+          [-43, 10, 7.2], [-30, 9, 6.9],
+          [18, -11, 7.4], [28, -14, 7.6], [46, -10, 7.8], [49, 4, 7.5],
+          [44, 13, 7.2], [29, 13, 7.0], [18, 12, 6.8],
+          [-10, -19, 7.4], [11, -18, 7.2], [-13, -31, 7.8], [14, -33, 7.5],
+          [-17, -47, 8.2], [17, -48, 8.0], [-10, -58, 7.6], [10, -58, 7.6]
+        ];
+        treeSpots.forEach(([tx, tz, th], i) => {
+          placeProp(loaded.arvore.scene, tx, tz, th, (i * 1.37) % 6.28, 1.15);
+        });
+      }
+
+      elLoadingStatus.textContent = "Myrwood está pronta!";
+      elStartBtn.style.display = "inline-block";
+    }
+
+    // =========================================================================
+    // 12. CONTROLES: TECLADO (WASD, 1-4, E, ESPAÇO, G) + JOYSTICK VIRTUAL TOUCH
+    // =========================================================================
+    const keys = {};
+    const joyInput = { x: 0, z: 0, active: false };
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (!state.started) return;
+
+      if (k === "g") {
+        if (grimoireModal.classList.contains("open")) closeGrimoire();
+        else if (!state.paused) openGrimoire();
+        return;
+      }
+      if (state.paused) return;
+
+      if (k === "1") castSpell("fire");
+      else if (k === "2") castSpell("light");
+      else if (k === "3") castSpell("heal");
+      else if (k === "4") castSpell("vine");
+      else if (k === "e") triggerInteract();
+      else if (k === " ") {
+        e.preventDefault();
+        triggerJump();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    const joyZone = document.getElementById("joystick-zone");
+    const joyKnob = document.getElementById("joystick-knob");
+    let joyPointerId = null;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.36;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      joyInput.x = dx / maxR;
+      joyInput.z = dy / maxR;
+    }
+
+    function resetJoystick() {
+      joyPointerId = null;
+      joyInput.active = false;
+      joyInput.x = 0;
+      joyInput.z = 0;
+      joyKnob.style.transform = "translate(-50%, -50%)";
+    }
+
+    joyZone.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      ensureAudio();
+      joyPointerId = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId);
+      joyInput.active = true;
+      updateJoystick(e.clientX, e.clientY);
+    });
+
+    joyZone.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      e.preventDefault();
+      updateJoystick(e.clientX, e.clientY);
+    });
+
+    joyZone.addEventListener("pointerup", (e) => {
+      if (e.pointerId === joyPointerId) resetJoystick();
+    });
+    joyZone.addEventListener("pointercancel", resetJoystick);
+
+    document.querySelectorAll(".spell-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        if (!state.paused && state.started) castSpell(btn.dataset.spell);
+      });
+    });
+    document.getElementById("btn-jump").addEventListener("click", () => {
+      ensureAudio();
+      if (!state.paused && state.started) triggerJump();
+    });
+    document.getElementById("btn-interact").addEventListener("click", () => {
+      ensureAudio();
+      if (!state.paused && state.started) triggerInteract();
+    });
+
+    function triggerJump() {
+      if (player.onGround) {
+        player.velY = 8.4;
+        player.onGround = false;
+        playTone(220, 360, 0.14, "sine", 0.06);
+      }
+    }
+
+    // =========================================================================
+    // 13. SISTEMA DE FEITIÇOS, EFEITOS VISUAIS E COMBATE
+    // =========================================================================
+    function findNearestEnemy(maxDist = 18) {
+      let best = null;
+      let bestD = maxDist;
+      for (const en of enemies) {
+        if (!en.alive) continue;
+        const d = en.pos.distanceTo(player.pos);
+        if (d < bestD) {
+          bestD = d;
+          best = en;
+        }
+      }
+      return best;
+    }
+
+    function spawnBurstFX(pos, colorHex, maxRadius = 2.5, duration = 0.45) {
+      const geo = new THREE.RingGeometry(0.2, 0.45, 24);
+      geo.rotateX(-Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(pos.x, pos.y + 0.2, pos.z);
+      scene.add(mesh);
+      fxList.push({ mesh, age: 0, duration, maxRadius });
+    }
+
+    function damageEnemy(en, amount, statusType = null, statusDur = 0) {
+      if (!en.alive) return;
+      en.hp = Math.max(0, en.hp - amount);
+      en.hitFlash = 0.22;
+      sfx.hit();
+
+      if (statusType === "stun") {
+        en.stunTimer = Math.max(en.stunTimer, statusDur);
+        showToast(`${en.name} foi ATORDOADO!`);
+      } else if (statusType === "root") {
+        en.rootTimer = Math.max(en.rootTimer, statusDur);
+        showToast(`${en.name} foi PRESO pelos cipós!`);
+        if (!en.vineRing) {
+          const rGeo = new THREE.TorusGeometry(1.15, 0.1, 6, 18);
+          rGeo.rotateX(Math.PI / 2);
+          const rMat = new THREE.MeshStandardMaterial({ color: 0x4ca64c, emissive: 0x163816 });
+          en.vineRing = new THREE.Mesh(rGeo, rMat);
+          en.vineRing.position.y = 0.45;
+          en.root.add(en.vineRing);
+        }
+        en.vineRing.visible = true;
+      }
+
+      if (en.hp <= 0) {
+        en.alive = false;
+        en.root.visible = false;
+        if (en.barEl) en.barEl.style.display = "none";
+        spawnBurstFX(en.pos, 0xffc86b, 4.2, 0.7);
+        showToast(`${en.name} foi derrotado!`);
+
+        if (en.id === "golem_oakhaven") {
+          state.golemDefeated = true;
+          if (state.chapter < 7) advanceChapterTo(7);
+        } else if (en.id === "guardian_ravina") {
+          state.guardianDefeated = true;
+          if (state.chapter < 11) advanceChapterTo(11);
+        }
+      }
+    }
+
+    function castSpell(type) {
+      const sp = SPELLS[type];
+      if (!sp) return;
+      if (!sp.unlocked()) {
+        showToast(`Feitiço ${sp.name} travado! Encontre a página do Grimório.`);
+        return;
+      }
+      if (state.cooldowns[type] > 0) return;
+      if (state.mana < sp.cost) {
+        showToast("Mana insuficiente! Recupere ou absorva um Cristal de Mana.");
+        return;
+      }
+
+      state.mana = Math.max(0, state.mana - sp.cost);
+      state.cooldowns[type] = sp.cd;
+      player.castAnim = 1.0;
+
+      const target = findNearestEnemy(18);
+      const dir = new THREE.Vector3(Math.sin(player.facing), 0, Math.cos(player.facing));
+      if (target && type !== "heal") {
+        dir.subVectors(target.pos, player.pos);
+        dir.y = 0;
+        if (dir.lengthSq() > 0.01) {
+          dir.normalize();
+          player.facing = Math.atan2(dir.x, dir.z);
+        }
+      }
+
+      if (type === "heal") {
+        sfx.heal();
+        state.hp = Math.min(state.maxHp, state.hp + sp.heal);
+        spawnBurstFX(player.pos, 0x5df2a2, 3.0, 0.6);
+        showToast(`Cura lançada: +${sp.heal} de Vida!`);
+      } else if (type === "fire") {
+        sfx.fire();
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xff6e2b })
+        );
+        ball.add(new THREE.PointLight(0xff7722, 2.0, 7));
+        ball.position.set(player.pos.x, player.pos.y + 1.25, player.pos.z);
+        scene.add(ball);
+        projectiles.push({ mesh: ball, dir: dir.clone(), speed: 20, life: 1.2, type: "fire", damage: sp.damage });
+      } else if (type === "light") {
+        sfx.light();
+        const center = target ? target.pos.clone() : player.pos.clone().addScaledVector(dir, 5.5);
+        spawnBurstFX(center, 0xffe97d, 4.4, 0.55);
+        for (const en of enemies) {
+          if (en.alive && en.pos.distanceTo(center) < 5.2) {
+            damageEnemy(en, sp.damage, "stun", sp.stun);
+          }
+        }
+      } else if (type === "vine") {
+        sfx.vine();
+        const center = target ? target.pos.clone() : player.pos.clone().addScaledVector(dir, 6.0);
+        spawnBurstFX(center, 0x6ce35f, 3.8, 0.6);
+        let hitAny = false;
+        for (const en of enemies) {
+          if (en.alive && en.pos.distanceTo(center) < 4.8) {
+            damageEnemy(en, sp.damage, "root", sp.root);
+            hitAny = true;
+          }
+        }
+        if (!hitAny) showToast("Cipós invocados!");
+      }
+
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 14. INTERAÇÃO, PROGRESSÃO DOS 12 CAPÍTULOS E FINAL DUPLO
+    // =========================================================================
+    let currentNearbyInteractable = null;
+
+    function getNearestInteractable() {
+      let best = null;
+      let bestD = Infinity;
+      for (const it of interactables) {
+        if (!it.active()) continue;
+        const d = Math.hypot(player.pos.x - it.pos.x, player.pos.z - it.pos.z);
+        if (d <= it.radius && d < bestD) {
+          bestD = d;
+          best = it;
+        }
+      }
+      return best;
+    }
+
+    function triggerInteract() {
+      const it = getNearestInteractable();
+      if (it) it.action();
+      else showToast("Nada para interagir por perto.");
+    }
+
+    function checkChapterTriggers() {
+      const px = player.pos.x;
+      const pz = player.pos.z;
+
+      if (state.chapter === 0 && Math.hypot(px - (-10), pz - 10) < 9) advanceChapterTo(1);
+      if (state.chapter === 2 && px < -22) advanceChapterTo(3);
+      if (state.chapter === 5 && px > 14) advanceChapterTo(6);
+      if (state.chapter === 8 && pz < -16) advanceChapterTo(9);
+      if (state.chapter === 9 && state.pages.vine) advanceChapterTo(10);
+      if (state.chapter === 10 && state.guardianDefeated) advanceChapterTo(11);
+    }
+
+    // Final Duplo com transformação atmosférica real da cena
+    const endingChoiceModal = document.getElementById("ending-choice-modal");
+    const epilogueModal = document.getElementById("epilogue-modal");
+    const epilogueTitle = document.getElementById("epilogue-title");
+    const epilogueBody = document.getElementById("epilogue-body");
+
+    function applyEnding(choice) {
+      endingChoiceModal.classList.remove("open");
+      state.endingChosen = choice;
+
+      if (choice === "dew") {
+        // Final do Orvalho — luz dourada e verde purificada
+        scene.background.setHex(0x6ea684);
+        scene.fog.color.setHex(0x7eb592);
+        sunLight.color.setHex(0xfff1b5);
+        sunLight.intensity = 1.85;
+        hemiLight.color.setHex(0xdcffd6);
+        epilogueTitle.textContent = "Final do Orvalho — O Renascer de Myrwood";
+        const bonus = (state.pages.light && state.pages.heal && state.pages.vine && state.talkedSylphie)
+          ? "Com todas as páginas do Grimório e a bênção de Sylphie, "
+          : "Com a chama restante do seu Grimório, ";
+        epilogueBody.textContent =
+          bonus +
+          "Kaelen entrega sua reserva arcana em um sacrifício luminoso para rasgar o Véu Negro. Mirella é resgatada antes que o portal se feche e uma onda de orvalho dourado e verde varre Myrwood, dissolvendo a Geada Cinzenta e expulsando a Ordem do Eclipse.";
+      } else {
+        // Final das Cinzas — atmosfera carmesim e violeta do Eclipse
+        scene.background.setHex(0x3a1d3d);
+        scene.fog.color.setHex(0x4a2242);
+        sunLight.color.setHex(0xff6b7a);
+        sunLight.intensity = 1.45;
+        hemiLight.color.setHex(0xc882ff);
+        epilogueTitle.textContent = "Final das Cinzas — O Poder do Eclipse";
+        epilogueBody.textContent =
+          "Kaelen absorve a energia proibida do Portal do Véu Negro. Sob um céu carmesim e violeta, o jovem bruxo domina a chama das cinzas e parte para confrontar Malakor diretamente no coração da Ordem do Eclipse, tornando-se uma lenda temida e inesquecível em Myrwood.";
+      }
+
+      sfx.pickup();
+      epilogueModal.classList.add("open");
+    }
+
+    document.getElementById("choose-dew").addEventListener("click", () => applyEnding("dew"));
+    document.getElementById("choose-ash").addEventListener("click", () => applyEnding("ash"));
+    document.getElementById("epilogue-continue").addEventListener("click", () => {
+      epilogueModal.classList.remove("open");
+      state.paused = false;
+    });
+    document.getElementById("epilogue-restart").addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    // =========================================================================
+    // 15. ATUALIZAÇÃO DA HUD E BARRAS 2D DE INIMIGOS
+    // =========================================================================
+    const elHpFill = document.getElementById("hp-fill");
+    const elHpText = document.getElementById("hp-text");
+    const elManaFill = document.getElementById("mana-fill");
+    const elManaText = document.getElementById("mana-text");
+    const elPagesCounter = document.getElementById("pages-counter");
+    const elHudChapNum = document.getElementById("hud-chap-num");
+    const elHudObjective = document.getElementById("hud-objective");
+    const elCompass = document.getElementById("compass-badge");
+    const elBtnInteract = document.getElementById("btn-interact");
+
+    function updateHUD() {
+      elHpFill.style.width = `${(state.hp / state.maxHp) * 100}%`;
+      elHpText.textContent = `${Math.ceil(state.hp)}/${state.maxHp}`;
+      elManaFill.style.width = `${(state.mana / state.maxMana) * 100}%`;
+      elManaText.textContent = `${Math.floor(state.mana)}/${state.maxMana}`;
+
+      const foundCount = (state.pages.light ? 1 : 0) + (state.pages.heal ? 1 : 0) + (state.pages.vine ? 1 : 0);
+      elPagesCounter.textContent = `Páginas ${foundCount}/3`;
+
+      const chap = CHAPTERS[state.chapter];
+      elHudChapNum.textContent = `Cap. ${chap.num}:`;
+      elHudObjective.textContent = chap.obj;
+
+      const dx = chap.target.x - player.pos.x;
+      const dz = chap.target.z - player.pos.z;
+      const dist = Math.round(Math.hypot(dx, dz));
+      let dirTxt = "Aqui";
+      if (dist > 4) {
+        const ang = Math.atan2(dx, -dz) * (180 / Math.PI);
+        if (ang >= -22.5 && ang < 22.5) dirTxt = "Norte";
+        else if (ang >= 22.5 && ang < 67.5) dirTxt = "Nordeste";
+        else if (ang >= 67.5 && ang < 112.5) dirTxt = "Leste";
+        else if (ang >= 112.5 && ang < 157.5) dirTxt = "Sudeste";
+        else if (ang >= 157.5 || ang < -157.5) dirTxt = "Sul";
+        else if (ang >= -157.5 && ang < -112.5) dirTxt = "Sudoeste";
+        else if (ang >= -112.5 && ang < -67.5) dirTxt = "Oeste";
+        else dirTxt = "Noroeste";
+        dirTxt += ` (${dist}m)`;
+      }
+      elCompass.textContent = dirTxt;
+
+      for (const key of ["fire", "light", "heal", "vine"]) {
+        const btn = document.getElementById("spell-" + key);
+        const cdEl = document.getElementById("cd-" + key);
+        const unlocked = SPELLS[key].unlocked();
+        btn.classList.toggle("locked", !unlocked);
+        if (state.cooldowns[key] > 0.05 && unlocked) {
+          cdEl.style.display = "flex";
+          cdEl.textContent = state.cooldowns[key].toFixed(1);
+        } else {
+          cdEl.style.display = "none";
+        }
+      }
+    }
+
+    const tmpProj = new THREE.Vector3();
+    function updateEnemyBars2D() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (const en of enemies) {
+        if (!en.alive || !en.barEl) continue;
+        tmpProj.set(en.pos.x, en.pos.y + en.height + 0.55, en.pos.z);
+        tmpProj.project(camera);
+
+        const inFront = tmpProj.z < 1 && tmpProj.z > -1;
+        const sx = (tmpProj.x * 0.5 + 0.5) * w;
+        const sy = (-tmpProj.y * 0.5 + 0.5) * h;
+        const onScreen = inFront && sx > -40 && sx < w + 40 && sy > 20 && sy < h - 20;
+
+        if (!onScreen) {
+          en.barEl.style.display = "none";
+          continue;
+        }
+
+        en.barEl.style.display = "block";
+        en.barEl.style.left = `${sx}px`;
+        en.barEl.style.top = `${sy}px`;
+        en.barFill.style.width = `${(en.hp / en.maxHp) * 100}%`;
+        en.barNums.textContent = `${Math.ceil(en.hp)}/${en.maxHp}`;
+
+        let badges = "";
+        if (en.stunTimer > 0) badges += `<span class="status-chip status-stun">Atordoado</span>`;
+        if (en.rootTimer > 0) badges += `<span class="status-chip status-root">Preso</span>`;
+        en.barStatus.innerHTML = badges;
+      }
+    }
+
+    // =========================================================================
+    // 16. LOOP PRINCIPAL DE JOGO E ANIMAÇÃO
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const camTargetPos = new THREE.Vector3();
+    const camLookTarget = new THREE.Vector3();
+
+    function updatePlayer(dt) {
+      let mx = 0;
+      let mz = 0;
+
+      if (keys["w"] || keys["arrowup"]) mz -= 1;
+      if (keys["s"] || keys["arrowdown"]) mz += 1;
+      if (keys["a"] || keys["arrowleft"]) mx -= 1;
+      if (keys["d"] || keys["arrowright"]) mx += 1;
+
+      if (joyInput.active) {
+        mx += joyInput.x;
+        mz += joyInput.z;
+      }
+
+      const len = Math.hypot(mx, mz);
+      let isMoving = false;
+      let speedRatio = 0;
+
+      if (len > 0.08) {
+        isMoving = true;
+        speedRatio = Math.min(1, len);
+        mx /= len;
+        mz /= len;
+
+        const nextX = THREE.MathUtils.clamp(player.pos.x + mx * player.speed * speedRatio * dt, -WORLD_LIMIT, WORLD_LIMIT);
+        const nextZ = THREE.MathUtils.clamp(player.pos.z + mz * player.speed * speedRatio * dt, -WORLD_LIMIT, WORLD_LIMIT);
+
+        let blocked = getTerrainHeight(nextX, nextZ) < WATER_LEVEL - 0.12;
+        if (!blocked) {
+          for (const c of colliders) {
+            if (Math.hypot(nextX - c.x, nextZ - c.z) < c.r + 0.55) {
+              blocked = true;
+              break;
+            }
+          }
+        }
+
+        if (!blocked) {
+          player.pos.x = nextX;
+          player.pos.z = nextZ;
+        }
+
+        const desiredYaw = Math.atan2(mx, mz);
+        let diff = desiredYaw - player.facing;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.facing += diff * Math.min(1, dt * 12);
+      }
+
+      const groundY = getTerrainHeight(player.pos.x, player.pos.z);
+      if (!player.onGround || player.pos.y > groundY + 0.02) {
+        player.velY -= 22 * dt;
+        player.pos.y += player.velY * dt;
+        if (player.pos.y <= groundY) {
+          player.pos.y = groundY;
+          player.velY = 0;
+          player.onGround = true;
+        }
+      } else {
+        player.pos.y = groundY;
+      }
+
+      if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+
+      player.root.position.copy(player.pos);
+      player.root.rotation.y = player.facing;
+      animateKaelenSkeleton(dt, isMoving, speedRatio);
+
+      const near = getNearestInteractable();
+      if (near !== currentNearbyInteractable) {
+        currentNearbyInteractable = near;
+        if (near) {
+          elBtnInteract.classList.add("ready");
+          elBtnInteract.innerHTML = `<span>✦ ${near.label} (E)</span>`;
+        } else {
+          elBtnInteract.classList.remove("ready");
+          elBtnInteract.innerHTML = `<span>✦ Interagir (E)</span>`;
+        }
+      }
+    }
+
+    function updateEnemies(dt, elapsed) {
+      for (const en of enemies) {
+        if (!en.alive) continue;
+
+        if (en.attackCd > 0) en.attackCd -= dt;
+        if (en.stunTimer > 0) en.stunTimer = Math.max(0, en.stunTimer - dt);
+        if (en.rootTimer > 0) {
+          en.rootTimer = Math.max(0, en.rootTimer - dt);
+          if (en.rootTimer <= 0 && en.vineRing) en.vineRing.visible = false;
+        }
+
+        if (en.hitFlash > 0) {
+          en.hitFlash = Math.max(0, en.hitFlash - dt);
+          const pulse = 1 + Math.sin(en.hitFlash * 28) * 0.06;
+          en.root.scale.setScalar(pulse);
+        } else {
+          en.root.scale.setScalar(1);
+        }
+
+        const distToPlayer = en.pos.distanceTo(player.pos);
+        const canMove = en.stunTimer <= 0 && en.rootTimer <= 0;
+        const canAttack = en.stunTimer <= 0;
+
+        if (canMove) {
+          if (distToPlayer < 16 && distToPlayer > 2.4) {
+            const dx = player.pos.x - en.pos.x;
+            const dz = player.pos.z - en.pos.z;
+            const d = Math.hypot(dx, dz);
+            en.pos.x += (dx / d) * en.speed * dt;
+            en.pos.z += (dz / d) * en.speed * dt;
+            en.root.rotation.y = Math.atan2(dx, dz);
+            en.pos.y = getTerrainHeight(en.pos.x, en.pos.z) + Math.abs(Math.sin(elapsed * 5.2)) * 0.14;
+          } else if (distToPlayer >= 16) {
+            en.patrolAngle += dt * 0.55;
+            const tx = en.home.x + Math.cos(en.patrolAngle) * 3.0;
+            const tz = en.home.z + Math.sin(en.patrolAngle) * 3.0;
+            const dx = tx - en.pos.x;
+            const dz = tz - en.pos.z;
+            const d = Math.hypot(dx, dz);
+            if (d > 0.2) {
+              en.pos.x += (dx / d) * (en.speed * 0.45) * dt;
+              en.pos.z += (dz / d) * (en.speed * 0.45) * dt;
+              en.root.rotation.y = Math.atan2(dx, dz);
+            }
+            en.pos.y = getTerrainHeight(en.pos.x, en.pos.z);
+          }
+        }
+
+        if (canAttack && distToPlayer < 2.85 && en.attackCd <= 0) {
+          en.attackCd = 1.65;
+          spawnBurstFX(en.pos, 0xff5a4f, 3.0, 0.35);
+          if (player.invuln <= 0) {
+            state.hp = Math.max(0, state.hp - en.attackDmg);
+            player.invuln = 0.65;
+            sfx.hurt();
+            showToast(`${en.name} acertou você (-${en.attackDmg} Vida)`);
+            if (state.hp <= 0) {
+              state.hp = state.maxHp;
+              state.mana = state.maxMana;
+              player.pos.set(0, getTerrainHeight(0, 2.5), 2.5);
+              showToast("Kaelen recuou para a fogueira da clareira e recuperou as forças!");
+            }
+          }
+        }
+
+        en.root.position.copy(en.pos);
+      }
+    }
+
+    function updateProjectilesAndFX(dt) {
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.life -= dt;
+        p.mesh.position.addScaledVector(p.dir, p.speed * dt);
+        p.mesh.position.y = getTerrainHeight(p.mesh.position.x, p.mesh.position.z) + 1.15;
+
+        let hit = false;
+        for (const en of enemies) {
+          if (!en.alive) continue;
+          const d = Math.hypot(p.mesh.position.x - en.pos.x, p.mesh.position.z - en.pos.z);
+          if (d < 1.85) {
+            damageEnemy(en, p.damage);
+            spawnBurstFX(p.mesh.position, 0xff8033, 2.4, 0.35);
+            hit = true;
+            break;
+          }
+        }
+
+        if (hit || p.life <= 0) {
+          scene.remove(p.mesh);
+          projectiles.splice(i, 1);
+        }
+      }
+
+      for (let i = fxList.length - 1; i >= 0; i--) {
+        const fx = fxList[i];
+        fx.age += dt;
+        const t = fx.age / fx.duration;
+        if (t >= 1) {
+          scene.remove(fx.mesh);
+          fx.mesh.geometry.dispose();
+          fx.mesh.material.dispose();
+          fxList.splice(i, 1);
+        } else {
+          const s = 1 + t * fx.maxRadius * 2.1;
+          fx.mesh.scale.set(s, s, 1);
+          fx.mesh.material.opacity = (1 - t) * 0.85;
+        }
+      }
+    }
+
+    function updateWorldAnimations(dt, elapsed) {
+      grassUniforms.uTime.value = elapsed;
+      waterUniforms.uTime.value = elapsed;
+
+      // Barco GLB balançando suavemente na lagoa
+      if (lakeBoatGLB) {
+        lakeBoatGLB.position.y = WATER_LEVEL - 0.08 + Math.sin(elapsed * 1.7) * 0.05;
+        lakeBoatGLB.rotation.z = Math.sin(elapsed * 1.3) * 0.045;
+        lakeBoatGLB.rotation.x = Math.cos(elapsed * 1.1) * 0.03;
+      }
+
+      // Vitórias-régias GLB flutuando suavemente na água
+      for (const lp of floatingLilyPads) {
+        lp.obj.position.y = lp.baseY + Math.sin(elapsed * 1.6 + lp.phase) * 0.025;
+      }
+
+      // Luzes cintilantes da Fogueira GLB e das Tochas GLB
+      for (const fl of flickeringLights) {
+        fl.light.intensity = fl.base + Math.sin(elapsed * fl.speed + fl.phase) * fl.amp + Math.cos(elapsed * (fl.speed * 1.45)) * (fl.amp * 0.45);
+      }
+
+      // Partículas de brasa e fumaça subindo da Fogueira GLB
+      for (const p of campfireParticles) {
+        const d = p.userData;
+        const cycle = d.isSmoke ? 3.2 : 2.2;
+        const prog = ((elapsed * d.speed + d.phase) % cycle) / cycle;
+        p.position.y = 0.45 + prog * (d.isSmoke ? 3.4 : 2.5);
+        p.position.x = Math.cos(elapsed * 1.8 + d.phase) * d.rad * (1 + prog * 0.8);
+        p.position.z = Math.sin(elapsed * 1.8 + d.phase) * d.rad * (1 + prog * 0.8);
+        p.scale.setScalar(d.isSmoke ? (0.6 + prog * 1.4) : (1 - prog * 0.7));
+      }
+
+      // Props animados (Sylphie, Páginas do Grimório)
+      for (const ap of animatedProps) {
+        if (!ap.obj.visible) continue;
+        if (ap.type === "float") {
+          ap.obj.position.y = ap.baseY + Math.sin(elapsed * 2.0 + ap.phase) * 0.14;
+        } else if (ap.type === "spinFloat") {
+          ap.obj.position.y = ap.baseY + Math.sin(elapsed * 2.6 + ap.phase) * 0.18;
+          ap.obj.rotation.y += dt * 1.5;
+        }
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      updateWorldAnimations(dt, elapsed);
+
+      if (state.started && !state.paused) {
+        state.mana = Math.min(state.maxMana, state.mana + 4.8 * dt);
+        for (const k of ["fire", "light", "heal", "vine"]) {
+          if (state.cooldowns[k] > 0) state.cooldowns[k] = Math.max(0, state.cooldowns[k] - dt);
+        }
+
+        updatePlayer(dt);
+        updateEnemies(dt, elapsed);
+        updateProjectilesAndFX(dt);
+        checkChapterTriggers();
+        updateHUD();
+      }
+
+      // Câmera afastada seguindo Kaelen suavemente + sol acompanhando para sombras longas
+      camTargetPos.set(player.pos.x + CAM_OFFSET.x, player.pos.y + CAM_OFFSET.y, player.pos.z + CAM_OFFSET.z);
+      camera.position.lerp(camTargetPos, Math.min(1, dt * 4.5));
+      camLookTarget.set(player.pos.x, player.pos.y + 0.9, player.pos.z);
+      camera.lookAt(camLookTarget);
+
+      sunLight.position.set(player.pos.x - 44, 23, player.pos.z + 28);
+      sunLight.target.position.copy(player.pos);
+      sunLight.target.updateMatrixWorld();
+
+      renderer.render(scene, camera);
+      if (state.started) updateEnemyBars2D();
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    elStartBtn.addEventListener("click", () => {
+      ensureAudio();
+      state.started = true;
+      elLoadingScreen.classList.add("hidden");
+      showChapterBanner(0);
+      updateHUD();
+    });
+
+    window.onload = function () {
+      updateHUD();
+      loadAllAssetsAndBuildWorld();
+      animate();
+    };
+  })();
+  </script>
+</body>
+</html>
