@@ -1311,6 +1311,7 @@
     import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js';
     import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
+    import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
     // ==================== CONSTANTS & EXACT GLB URLS ====================
     const GLB_URLS = {
@@ -1321,6 +1322,7 @@
       sylphieDiorama: 'https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/05-sylphie.glb',
       sylphieIso: 'https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/05-sylphie-isolada.glb',
       golem: 'https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/06-golem-pedra.glb',
+      espiritoFloresta: 'modelos/rigados/espirito-floresta-rigged.glb',
       grimorio: 'https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/09-grimorio.glb',
       portal: 'https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/10-portal-magico.glb',
       cogumelo: 'https://projetos-3d-nu.vercel.app/jogo-3d-bruxo/modelos/09-cogumelo-luminoso.glb',
@@ -1331,6 +1333,61 @@
       barraca: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/18-barraca-lona.glb',
       estacas: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/19-estacas-madeira.glb',
     };
+
+    // ==================== TABELA ÚNICA DE ADEREÇOS 3D TRIPO (PONTO ÚNICO PARA TROCA) ====================
+    const SCENE_PROP_MODELS = {
+      barco: {
+        label: 'Barco de Madeira',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/20-barco-madeira.glb',
+        scale: 3.35,
+        yOffset: -0.14,
+      },
+      pier: {
+        label: 'Píer de Madeira',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/21-pier-madeira.glb',
+        scale: 4.85,
+        yOffset: -0.58,
+      },
+      banco: {
+        label: 'Banco de Madeira',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/22-banco-madeira.glb',
+        scale: 2.35,
+        yOffset: -0.04,
+      },
+      pedrasMusgo: {
+        label: 'Pedras com Musgo',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/23-pedras-musgo.glb',
+        scale: 1.55,
+        yOffset: -0.06,
+      },
+      fogueira: {
+        label: 'Fogueira',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/24-fogueira.glb',
+        scale: 2.35,
+        yOffset: -0.04,
+      },
+      bau: {
+        label: 'Baú de Madeira',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/25-bau-madeira.glb',
+        scale: 1.75,
+        yOffset: -0.04,
+      },
+      tocha: {
+        label: 'Tocha',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/26-tocha.glb',
+        scale: 2.55,
+        yOffset: -0.04,
+      },
+      vitoriasRegias: {
+        label: 'Vitórias-Régias',
+        url: 'https://raw.githubusercontent.com/peokcnfhuj/projetos-3d/main/jogo-3d-bruxo/modelos/27-vitorias-regias.glb',
+        scale: 1.55,
+        yOffset: -0.02,
+      },
+    };
+    for (const [propKey, propDef] of Object.entries(SCENE_PROP_MODELS)) {
+      GLB_URLS[propKey] = propDef.url;
+    }
 
     const ART_URLS = {
       kaelen: '/assets/aistudio/01-kaelen_a6101bdc.jpg',
@@ -1348,13 +1405,13 @@
     const SPELLS = {
       fogo: {
         id: 'fogo', key: 1, name: 'Fogo', title: 'Lança de Brasa',
-        manaCost: 16, cooldown: 0.55, damage: 32, heal: 0, rootDuration: 0, range: 34, pageRequired: 0,
+        manaCost: 16, cooldown: 0.55, damage: 32, heal: 0, rootDuration: 0, range: 17, pageRequired: 0,
         color: 0xff6e2e, cssColor: '#ff8a4c', img: ART_URLS.fogo,
         desc: 'Dispara uma esfera ardente com mira automática 360°. Causa explosão crítica (+50%) em inimigos presos pelo Cipó.',
       },
       luz: {
         id: 'luz', key: 2, name: 'Luz', title: 'Brilho Etéreo',
-        manaCost: 20, cooldown: 0.85, damage: 42, heal: 0, rootDuration: 0, range: 36, pageRequired: 1,
+        manaCost: 20, cooldown: 0.85, damage: 42, heal: 0, rootDuration: 0, range: 19, pageRequired: 1,
         color: 0xffe484, cssColor: '#ffe17d', img: ART_URLS.luzCura,
         desc: 'Feixe sagrado instantâneo que purifica Espíritos da Floresta (+40% dano) e atordoa brevemente a criatura.',
       },
@@ -1366,7 +1423,7 @@
       },
       cipo: {
         id: 'cipo', key: 4, name: 'Cipó', title: 'Raízes Aprisionadoras',
-        manaCost: 18, cooldown: 1.6, damage: 16, heal: 0, rootDuration: 4.0, range: 30, pageRequired: 3,
+        manaCost: 18, cooldown: 1.6, damage: 16, heal: 0, rootDuration: 4.0, range: 16, pageRequired: 3,
         color: 0x3bd16f, cssColor: '#53d17a', img: ART_URLS.sylphie,
         desc: 'Raízes vivas brotam sob o inimigo mais próximo, imobilizando-o por 4 segundos e preparando combos de Fogo.',
       },
@@ -1482,8 +1539,12 @@
       [[0, 31], [1, 20], [-1, 8], [3, -6], [1, -24], [0, -46]],
       // Clareira Central -> Aldeia de Oakhaven
       [[0, 10], [14, 10], [27, 9], [39, 8]],
-      // Clareira Central -> Santuario da Sylphie
-      [[-1, 4], [-13, 0], [-24, -3], [-34, -4]],
+      // Clareira Central -> Santuario da Sylphie (contornando o Lago Encantado)
+      [[-1, 5], [-7, 3], [-15, -7], [-25, -5], [-34, -4]],
+      // Ramal do Acampamento (Barraca, Fogueira, Baú) ligando à estrada leste
+      [[1, 20], [8, 19], [14, 15], [14, 10]],
+      // Trilha das Ruínas ligando a Torre de Vigia ao arco norte
+      [[-14, 12], [-9, 8], [-6, -7], [-7, -15], [1, -24]],
     ];
 
     function distToSegment(px, pz, ax, az, bx, bz) {
@@ -1503,7 +1564,7 @@
           if (d < minD) minD = d;
         }
       }
-      const halfW = 4.2;
+      const halfW = 3.9;
       if (minD >= halfW) return 0;
       const t = 1 - minD / halfW;
       return t * t * (3 - 2 * t);
@@ -1583,7 +1644,8 @@
     }
 
     function detectWorldZone(x, z) {
-      if (Math.hypot(x - 0, z - 31) < 16) return 'cabana';
+      // Zona segura restrita ao redor da porta da Cabana para que a clareira inicial seja área real de combate
+      if (Math.hypot(x - 0, z - 35.5) < 9.5) return 'cabana';
       if (Math.hypot(x - 39, z - 8) < 20) return 'aldeia';
       if (Math.hypot(x + 34, z + 4) < 16) return 'santuario';
       if (Math.hypot(x - 0, z + 48) < 20) return 'portal';
@@ -1630,10 +1692,11 @@
       c.width = 128;
       c.height = 128;
       const ctx = c.getContext('2d');
-      const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
-      g.addColorStop(0, 'rgba(4, 8, 6, 0.72)');
-      g.addColorStop(0.55, 'rgba(4, 8, 6, 0.34)');
-      g.addColorStop(1, 'rgba(4, 8, 6, 0)');
+      const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+      g.addColorStop(0, 'rgba(6, 16, 12, 0.88)');
+      g.addColorStop(0.48, 'rgba(8, 22, 16, 0.56)');
+      g.addColorStop(0.80, 'rgba(10, 26, 20, 0.18)');
+      g.addColorStop(1, 'rgba(10, 26, 20, 0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 128, 128);
       return new THREE.CanvasTexture(c);
@@ -2108,61 +2171,62 @@
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.04;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Sombras direcionais reais ativas em TODOS os dispositivos (2048 PCFSoft em GPU; 1024 PCF leve em Software GL)
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = isSoftwareGl ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     viewportEl.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x82cbfa);
-    scene.fog = new THREE.Fog(0xd8ecff, 118, 295);
+    scene.background = new THREE.Color(0x7ec0f2);
+    // Perspectiva atmosférica azulada: primeiro plano nítido e saturado; colinas/matas distantes suaves e enevoadas
+    scene.fog = new THREE.Fog(0xa4d2f4, 58, 192);
 
-    // Isometric-feel narrow FOV camera (fixed ~45° top-down view)
-    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.5, 420);
-    camera.position.set(16.5, 23.0, 38.5);
+    // Câmera isométrica ~45° — abre levemente o FOV no celular vertical para caber mais mundo e inimigos na luta
+    const initialAspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(initialAspect < 0.85 ? 44 : 35, initialAspect, 0.5, 420);
+    camera.position.set(16.5, 23.0, 34.0);
 
-    // Subtle studio IBL environment so GLB crystals/metals glint without washing out directional shadows
+    // Subtle studio IBL environment so GLB crystals/metals glint without flattening directional shadows
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.44;
+    scene.environmentIntensity = 0.28;
     pmrem.dispose();
 
-    // NÍVEL 4 — LUZ DE FIM DE TARDE: Sol baixo (~27.5° acima do horizonte), cor levemente quente,
-    // sombras longas cobrindo o mapa inteiro, e ambiente frio suave para sombras nunca ficarem pretas.
-    const SUN_OFFSET = new THREE.Vector3(94, 56, -54); // elevação atan2(56, 108.4) = 27.3° (faixa 25°–35°)
+    // NÍVEL 4 — LUZ DE FIM DE TARDE COM SOMBRAS LONGAS REAIS (~26.6° acima do horizonte, contraste quente vs sombra fria nunca preta)
+    const SUN_OFFSET = new THREE.Vector3(98, 55, -50); // atan2(55, 110.0) = 26.6° (faixa 25°–35° -> sombras 2x a altura!)
     const SUN_DIR_NORM = SUN_OFFSET.clone().normalize();
 
-    const hemiLight = new THREE.HemisphereLight(0x9ad4ff, 0x4d8c49, 0.78);
+    const hemiLight = new THREE.HemisphereLight(0x7ec0f8, 0x35643a, 0.48);
     scene.add(hemiLight);
 
-    // Luz ambiente fraca e azulada garante que as áreas sombreadas sejam coloridas e nunca pretas
-    const ambientLight = new THREE.AmbientLight(0x8bb8e8, 0.24);
+    // Luz ambiente fraca azul-céu: dá contraste real às sombras longas sem jamais deixar nenhuma superfície preta
+    const ambientLight = new THREE.AmbientLight(0x6a9ad4, 0.18);
     scene.add(ambientLight);
 
-    // Sol direcional baixo de fim de tarde com caixa de sombra cobrindo todo o mapa jogável
-    const sunLight = new THREE.DirectionalLight(0xffe1ad, 3.15);
+    // Sol direcional baixo e quente de fim de tarde projetando sombras longas por todo o mapa jogável
+    const sunLight = new THREE.DirectionalLight(0xffd996, 3.35);
     sunLight.position.set(SUN_OFFSET.x, SUN_OFFSET.y, SUN_OFFSET.z - 4);
     sunLight.target.position.set(0, 0, -4);
-    if (!isSoftwareGl) {
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(2048, 2048);
-      sunLight.shadow.camera.left = -96;
-      sunLight.shadow.camera.right = 96;
-      sunLight.shadow.camera.top = 96;
-      sunLight.shadow.camera.bottom = -96;
-      sunLight.shadow.camera.near = 10;
-      sunLight.shadow.camera.far = 290;
-      sunLight.shadow.bias = -0.00038;
-      sunLight.shadow.normalBias = 0.055;
-      sunLight.shadow.radius = 2.6;
-    }
+    sunLight.castShadow = true;
+    const shadowRes = isSoftwareGl ? 1024 : 2048;
+    sunLight.shadow.mapSize.set(shadowRes, shadowRes);
+    sunLight.shadow.camera.left = -88;
+    sunLight.shadow.camera.right = 88;
+    sunLight.shadow.camera.top = 88;
+    sunLight.shadow.camera.bottom = -88;
+    sunLight.shadow.camera.near = 12;
+    sunLight.shadow.camera.far = 270;
+    sunLight.shadow.bias = -0.00045;
+    sunLight.shadow.normalBias = 0.045;
+    sunLight.shadow.radius = 2.4;
     scene.add(sunLight);
     scene.add(sunLight.target);
 
-    // Rebote suave do céu no lado oposto ao sol para manter cor e detalhe nas faces sombreadas
-    const fillLight = new THREE.DirectionalLight(0x9cd0ff, 0.28);
+    // Rebote suave frio no lado oposto ao sol para manter cor e volume nas sombras
+    const fillLight = new THREE.DirectionalLight(0x8ac4ff, 0.16);
     fillLight.position.set(-48, 22, 42);
     scene.add(fillLight);
 
@@ -2198,14 +2262,15 @@
     terrainGeo.computeVertexNormals();
     const tNorm = terrainGeo.attributes.normal;
 
-    // Late-afternoon sculptural macro tint colors (warm golden crests vs cool emerald slopes — never dark/black!)
-    const cTintMeadow = new THREE.Color(0xf6ffe4);
-    const cTintLush = new THREE.Color(0xd2f2be);
-    const cTintSunCrest = new THREE.Color(0xfff0aa);
-    const cTintLeeSlope = new THREE.Color(0x82ca9a);
-    const cTintHollow = new THREE.Color(0xaae09c);
-    const cTintPondBank = new THREE.Color(0xb0e2c4);
-    const cTintPathLip = new THREE.Color(0xf6ebc8);
+    // Variação rica de cor no solo estilo Noru: clareiras dourado-ocre, verdes esmeralda profundos, margens musgosas e terra quente
+    const cTintMeadow = new THREE.Color(0xf6f8c6);
+    const cTintLush = new THREE.Color(0xa6dc88);
+    const cTintDeepGrove = new THREE.Color(0x6db26c);
+    const cTintSunCrest = new THREE.Color(0xffe692);
+    const cTintLeeSlope = new THREE.Color(0x69b082);
+    const cTintHollow = new THREE.Color(0x82c47c);
+    const cTintPondBank = new THREE.Color(0x7cc09e);
+    const cTintPathLip = new THREE.Color(0xf2d99c);
     const cWhite = new THREE.Color(0xffffff);
     const _vCol = new THREE.Color();
 
@@ -2217,36 +2282,40 @@
       const ny = tNorm.getY(i);
       const nz = tNorm.getZ(i);
 
-      // Gentle bright macro meadow variation
+      // Variação orgânica rica de cor no chão (manchas douradas, verde vivo e verde florestal profundo)
       const wave = 0.5 + 0.5 * Math.sin(vx * 0.055 + vz * 0.042) * Math.cos(vx * 0.036 - vz * 0.064);
+      const grovePatch = 0.5 + 0.5 * Math.sin(vx * 0.082 - vz * 0.068 + 1.1);
       _vCol.copy(cTintLush).lerp(cTintMeadow, wave);
+      if (grovePatch < 0.36) {
+        _vCol.lerp(cTintDeepGrove, (0.36 - grovePatch) * 1.45);
+      }
 
-      // Readable slope shading driven by the low late-afternoon sun direction so hills pop from 45° isometric camera
+      // Sombreamento escultural das encostas pela direção baixa do sol de fim de tarde
       const sunDot = nx * SUN_DIR_NORM.x + ny * SUN_DIR_NORM.y + nz * SUN_DIR_NORM.z;
       const slopeSteep = Math.min(1, (1 - ny) * 5.2);
-      if (sunDot > 0.48) {
-        const litT = Math.min(1, (sunDot - 0.48) * 2.2);
-        _vCol.lerp(cTintSunCrest, litT * 0.42 + Math.max(0, Math.min(1, (vy - 1.5) / 10.0)) * 0.25);
+      if (sunDot > 0.46) {
+        const litT = Math.min(1, (sunDot - 0.46) * 2.3);
+        _vCol.lerp(cTintSunCrest, litT * 0.48 + Math.max(0, Math.min(1, (vy - 1.5) / 10.0)) * 0.25);
       } else {
-        const shadeT = Math.min(1, (0.48 - sunDot) * 2.4);
-        _vCol.lerp(cTintLeeSlope, shadeT * 0.62 + slopeSteep * 0.16);
+        const shadeT = Math.min(1, (0.46 - sunDot) * 2.5);
+        _vCol.lerp(cTintLeeSlope, shadeT * 0.68 + slopeSteep * 0.18);
       }
 
       if (vy < 0.0) {
         const lowT = Math.min(1, -vy / 1.25);
-        _vCol.lerp(cTintHollow, lowT * 0.45);
+        _vCol.lerp(cTintHollow, lowT * 0.48);
       }
 
       const pondD = Math.hypot(vx + 14, vz - 2);
-      if (pondD < 12.5) {
-        const pt = 1 - pondD / 12.5;
-        _vCol.lerp(cTintPondBank, pt * pt * 0.65);
+      if (pondD < 13.0) {
+        const pt = 1 - pondD / 13.0;
+        _vCol.lerp(cTintPondBank, pt * pt * 0.72);
       }
 
-      // Compute splat mask for recessed textured dirt trails, Oakhaven warm earth square & Portal stone plaza
+      // Rede de caminhos de terra batida com variação de cor ocre/arenosa + praças de Oakhaven e Portal
       let dirtW = pathFactorAt(vx, vz);
       if (dirtW > 0.04 && dirtW < 0.62) {
-        _vCol.lerp(cTintPathLip, Math.sin(dirtW * Math.PI) * 0.22);
+        _vCol.lerp(cTintPathLip, Math.sin(dirtW * Math.PI) * 0.28);
       }
 
       const vilD = Math.hypot(vx - 40, vz - 8);
@@ -2262,10 +2331,13 @@
         stoneW = pt * pt * 0.85;
       }
 
-      // Keep dirt & stone areas brightly warm/neutral so their 1024x1024 dirt texture renders crisp & legible
+      // Variação quente de ocre/terra nas trilhas para nunca parecer faixa uniforme
       const pathClear = Math.max(dirtW, stoneW);
       if (pathClear > 0.01) {
-        _vCol.lerp(cWhite, Math.min(1, pathClear * 0.92));
+        const dirtWarm = 0.90 + 0.16 * Math.sin(vx * 0.19 + vz * 0.14);
+        _vCol.lerp(cWhite, Math.min(1, pathClear * 0.88));
+        _vCol.r = Math.min(1.05, _vCol.r * (1 + pathClear * (dirtWarm - 0.94)));
+        _vCol.g = Math.min(1.02, _vCol.g * (1 + pathClear * (dirtWarm - 0.99)));
       }
 
       tColors[i * 3] = _vCol.r;
@@ -2317,7 +2389,6 @@
         .replace(
           '#include <map_fragment>',
           `#ifdef USE_MAP
-            // World-space multi-scale sampling: crisp 1024x1024 blades/pebbles + rotated macro break-up (zero tiling seams)
             vec2 fineUv = vTerrainWorldPos.xz * 0.088;
             vec2 macroUv = vec2(
               vTerrainWorldPos.x * 0.022 - vTerrainWorldPos.z * 0.015,
@@ -2325,17 +2396,18 @@
             );
             vec4 grassFine = texture2D(map, fineUv);
             vec4 grassMacro = texture2D(map, macroUv);
-            vec3 grassCol = mix(grassFine.rgb, grassFine.rgb * (0.76 + grassMacro.rgb * 0.48), 0.42);
+            vec3 grassCol = mix(grassFine.rgb, grassFine.rgb * (0.74 + grassMacro.rgb * 0.52), 0.45);
 
             vec4 dirtFine = texture2D(uDirtMap, vTerrainWorldPos.xz * 0.105);
             vec4 dirtMacro = texture2D(uDirtMap, macroUv * 1.15);
-            vec3 dirtCol = mix(dirtFine.rgb, dirtFine.rgb * (0.78 + dirtMacro.rgb * 0.44), 0.38);
+            vec3 dirtCol = mix(dirtFine.rgb, dirtFine.rgb * (0.76 + dirtMacro.rgb * 0.48), 0.42);
+            // Variação quente de terra ocre e areia ao longo dos caminhos
+            float ochreVar = 0.5 + 0.5 * sin(vTerrainWorldPos.x * 0.12 + vTerrainWorldPos.z * 0.09);
+            dirtCol *= mix(vec3(0.92, 0.85, 0.78), vec3(1.06, 0.98, 0.86), ochreVar);
 
-            // Organic grass-fringe transition onto recessed packed dirt path (never a flat linear stripe)
             float edgeNoise = (grassFine.g - 0.5) * 0.34 + (dirtFine.r - 0.5) * 0.24;
             float dirtMask = smoothstep(0.15, 0.70, vSplat.x + edgeNoise * (1.0 - abs(vSplat.x * 2.0 - 1.0)));
 
-            // Sunlit mossy stone clearing around the Portal
             vec3 stoneCol = mix(dirtCol * vec3(0.84, 0.90, 0.88), vec3(0.58, 0.66, 0.60), 0.35);
             float stoneMask = smoothstep(0.18, 0.76, vSplat.y + edgeNoise * 0.6);
 
@@ -2347,8 +2419,8 @@
     };
 
     const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-    terrainMesh.castShadow = !isSoftwareGl;
-    terrainMesh.receiveShadow = !isSoftwareGl;
+    terrainMesh.castShadow = true;
+    terrainMesh.receiveShadow = true;
     scene.add(terrainMesh);
 
     // ==================== NÍVEL 3 — GRAMA DENSA E VIVA (TUFOS 3D ESTILIZADOS COM VENTO SUAVE, ABAIXO DO JOELHO) ====================
@@ -2480,15 +2552,17 @@
         shader.vertexShader = shader.vertexShader.replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
-          float sway = smoothstep(0.03, 0.30, position.y);
+          // Vento claramente visível em vídeo (ondas diagonais amplas balançando a grama abaixo do joelho)
+          float sway = smoothstep(0.02, 0.28, position.y);
           vec4 wPos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-          float waveA = sin(uTime * 1.85 + wPos.x * 0.16 + wPos.z * 0.14);
-          float waveB = sin(uTime * 3.25 + wPos.x * 0.42 - wPos.z * 0.31) * 0.28;
-          float gust = (waveA + waveB) * 0.095;
+          float gustEnv = 0.68 + 0.52 * sin(uTime * 1.18 + wPos.x * 0.09 - wPos.z * 0.075);
+          float waveA = sin(uTime * 2.45 + wPos.x * 0.22 + wPos.z * 0.18);
+          float waveB = sin(uTime * 4.10 + wPos.x * 0.48 - wPos.z * 0.36) * 0.42;
+          float gust = (waveA * 0.78 + waveB) * 0.36 * gustEnv;
           transformed.x += gust * sway;
-          transformed.z += gust * 0.58 * sway;
-          transformed.y -= abs(gust) * 0.18 * sway;
-          vWindHighlight = (waveA * 0.5 + 0.5) * sway;`
+          transformed.z += gust * 0.64 * sway;
+          transformed.y -= abs(gust) * 0.24 * sway;
+          vWindHighlight = clamp((waveA * 0.5 + 0.5) * gustEnv, 0.0, 1.2) * sway;`
         );
         shader.fragmentShader = 'varying float vWindHighlight;\n' + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader
@@ -2499,20 +2573,20 @@
           )
           .replace(
             '#include <dithering_fragment>',
-            `gl_FragColor.rgb += vec3(0.06, 0.08, 0.02) * vWindHighlight;
+            `gl_FragColor.rgb += vec3(0.11, 0.14, 0.03) * vWindHighlight;
             #include <dithering_fragment>`
           );
       };
 
       const tuftInst = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftSpots.length);
-      tuftInst.receiveShadow = !isSoftwareGl;
+      tuftInst.receiveShadow = true;
       tuftInst.castShadow = false; // Grama nunca projeta sombra pesada sobre si mesma
       tuftInst.frustumCulled = false;
       const dummy = new THREE.Object3D();
       const tint = new THREE.Color();
-      const cGrassWarm = new THREE.Color(0xe4fa8e);
-      const cGrassMid = new THREE.Color(0xbef07a);
-      const cGrassCool = new THREE.Color(0x98de74);
+      const cGrassWarm = new THREE.Color(0xeef686);
+      const cGrassMid = new THREE.Color(0xbce874);
+      const cGrassCool = new THREE.Color(0x88cf6c);
       tuftSpots.forEach((sp, idx) => {
         dummy.position.set(sp.x, sp.y, sp.z);
         dummy.rotation.set(0, sp.rot, 0);
@@ -2522,7 +2596,6 @@
         dummy.updateMatrix();
         tuftInst.setMatrixAt(idx, dummy.matrix);
 
-        // Cor chapada com variação de ruído suave no espaço do mundo (ondas douradas e verde-esmeralda harmonizadas ao chão)
         const n1 = 0.5 + 0.5 * Math.sin(sp.x * 0.09 + sp.z * 0.07);
         const n2 = 0.5 + 0.5 * Math.cos(sp.x * 0.20 - sp.z * 0.17);
         const elevBoost = Math.max(0, Math.min(1, (sp.y - 0.5) / 5.5)) * 0.35;
@@ -2539,20 +2612,32 @@
       tuftInst.computeBoundingSphere();
       scene.add(tuftInst);
 
-      // Florzinhas silvestres baixas aninhadas no tapete de grama (bem abaixo do joelho)
+      // Florzinhas silvestres baixas com balanço de vento aninhadas no tapete de grama
       if (flowerSpots.length > 0) {
-        const flowerGeo = new THREE.ConeGeometry(0.12, 0.07, 5);
+        const flowerGeo = new THREE.ConeGeometry(0.14, 0.08, 5);
         flowerGeo.rotateX(Math.PI);
-        flowerGeo.translate(0, 0.22, 0);
+        flowerGeo.translate(0, 0.24, 0);
         const flowerMat = new THREE.MeshLambertMaterial({
           color: 0xffffff,
-          emissive: 0x3a3216,
-          emissiveIntensity: 0.20,
+          emissive: 0x4a3a14,
+          emissiveIntensity: 0.22,
         });
+        flowerMat.onBeforeCompile = (shader) => {
+          shader.uniforms.uTime = grassWindUniform.uTime;
+          shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader;
+          shader.vertexShader = shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+            vec4 fwPos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+            float fGust = sin(uTime * 2.45 + fwPos.x * 0.22 + fwPos.z * 0.18) * 0.16;
+            transformed.x += fGust;
+            transformed.z += fGust * 0.6;`
+          );
+        };
         const flowerInst = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerSpots.length);
         flowerInst.castShadow = false;
         flowerInst.receiveShadow = false;
-        const fPalette = [new THREE.Color(0xfff5b8), new THREE.Color(0xffe156), new THREE.Color(0xdcf5ff), new THREE.Color(0xffd2e0)];
+        const fPalette = [new THREE.Color(0xffe042), new THREE.Color(0xffef7a), new THREE.Color(0xfff4c2), new THREE.Color(0xffc94a)];
         flowerSpots.forEach((fp, idx) => {
           dummy.position.set(fp.x, groundHeightAt(fp.x, fp.z), fp.z);
           dummy.rotation.set(0, fp.rot, 0);
@@ -2580,7 +2665,7 @@
     const skyMesh = new THREE.Mesh(skyGeo, skyMat);
     scene.add(skyMesh);
 
-    // Sunlit sparkling turquoise Enchanted Pond with soft feathered shore & caustic sparkles
+    // Lagoa azul-escura estilo Noru com ondas 3D animadas, reflexos dourados em movimento e espuma suave na margem
     const pondMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -2588,39 +2673,350 @@
         uTime: { value: 0 },
       },
       vertexShader: `
+        uniform float uTime;
         varying vec2 vUv;
+        varying float vWaveH;
         void main() {
           vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec3 pos = position;
+          vec2 p = uv * 2.0 - 1.0;
+          float r = length(p);
+          float innerMask = smoothstep(0.96, 0.25, r);
+          float w1 = sin(pos.x * 1.15 + uTime * 2.15) * cos(pos.y * 0.95 - uTime * 1.55);
+          float w2 = sin((pos.x * 0.7 - pos.y * 0.85) * 1.85 + uTime * 2.75);
+          float waveH = (w1 * 0.055 + w2 * 0.032) * innerMask;
+          pos.z += waveH;
+          vWaveH = w1 * 0.6 + w2 * 0.4;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
         }
       `,
       fragmentShader: `
         uniform float uTime;
         varying vec2 vUv;
+        varying float vWaveH;
         void main() {
           vec2 p = vUv * 2.0 - 1.0;
           float ang = atan(p.y, p.x);
           float wobble = sin(ang * 3.0 + 0.5) * 0.045 + cos(ang * 5.0 - 0.8) * 0.025;
           float r = length(p) + wobble;
-          float alpha = smoothstep(0.96, 0.46, r) * 0.90;
-          float shallow = smoothstep(0.45, 0.86, r);
-          float wave = sin(r * 18.0 - uTime * 2.1) * 0.5 + 0.5;
-          float shimmer = sin(p.x * 14.0 + uTime * 1.4) * cos(p.y * 12.0 - uTime * 1.1) * 0.5 + 0.5;
-          vec3 deepCol = vec3(0.12, 0.58, 0.80);
-          vec3 midCol = vec3(0.28, 0.78, 0.88);
-          vec3 shoreCol = vec3(0.56, 0.92, 0.86);
-          vec3 sunCol = vec3(1.0, 0.99, 0.90);
-          vec3 col = mix(deepCol, midCol, wave * 0.45 + shimmer * 0.30);
-          col = mix(col, shoreCol, shallow * 0.65);
-          col += sunCol * pow(shimmer * wave, 2.8) * 0.62;
+          if (r > 0.98) discard;
+
+          float alpha = smoothstep(0.97, 0.66, r) * 0.95;
+          float shallow = smoothstep(0.54, 0.90, r);
+
+          // Ondas paralelas e caustics que deslizam pela superfície sem pinçamento central
+          vec2 uvA = p * 5.2 + vec2(uTime * 0.42, -uTime * 0.28);
+          vec2 uvB = p * 7.6 + vec2(-uTime * 0.34, uTime * 0.38);
+          float rippleA = sin(uvA.x + sin(uvA.y * 1.3 + uTime)) * 0.5 + 0.5;
+          float rippleB = cos(uvB.y + cos(uvB.x * 1.2 - uTime * 0.8)) * 0.5 + 0.5;
+          float swell = sin(p.x * 9.0 + p.y * 6.5 - uTime * 2.4) * 0.5 + 0.5;
+          float pattern = rippleA * 0.45 + rippleB * 0.35 + swell * 0.20;
+
+          vec3 deepCol = vec3(0.035, 0.165, 0.40);
+          vec3 midCol = vec3(0.085, 0.33, 0.60);
+          vec3 crestCol = vec3(0.19, 0.52, 0.76);
+          vec3 shoreCol = vec3(0.24, 0.60, 0.68);
+          vec3 sunCol = vec3(1.0, 0.92, 0.72);
+
+          vec3 col = mix(deepCol, midCol, smoothstep(0.22, 0.82, pattern));
+          col = mix(col, crestCol, smoothstep(0.62, 0.95, pattern + vWaveH * 0.28) * 0.55);
+          col = mix(col, shoreCol, shallow * 0.58);
+
+          // Brilho especular animado do sol de fim de tarde dançando nas ondas
+          float glint = pow(max(0.0, rippleA * rippleB * (0.65 + 0.35 * swell)), 3.2);
+          col += sunCol * glint * (0.95 - shallow * 0.45);
+
+          // Espuma suave animada nas margens
+          float foamBand = smoothstep(0.76, 0.88, r + sin(ang * 12.0 + uTime * 2.2) * 0.022) * (1.0 - smoothstep(0.90, 0.96, r));
+          col = mix(col, vec3(0.84, 0.94, 0.98), foamBand * 0.52);
+
           gl_FragColor = vec4(col, alpha);
         }
       `,
     });
-    const pondMesh = new THREE.Mesh(new THREE.CircleGeometry(9.0, 48), pondMat);
+    const pondWaterY = groundHeightAt(-14, 2) + 0.60;
+    const pondMesh = new THREE.Mesh(new THREE.PlaneGeometry(20.6, 20.6, 52, 52), pondMat);
     pondMesh.rotation.x = -Math.PI / 2;
-    pondMesh.position.set(-14, groundHeightAt(-14, 2) + 0.58, 2);
+    pondMesh.position.set(-14, pondWaterY, 2);
     scene.add(pondMesh);
+
+    // ==================== RIQUEZA DO CENÁRIO NORU & ÂNCORAS DOS 8 ADEREÇOS TRIPO ====================
+    const animatedCampProps = { campfireFlames: [], campfireLight: null, torchFlames: [], rowboat: null, lilyPads: [] };
+    const scenePropAnchors = {
+      pier: null,
+      barco: null,
+      banco: null,
+      fogueira: null,
+      bau: null,
+      tochas: [],
+      vitoriasRegias: [],
+      pedrasMusgo: [],
+    };
+    const loadedSceneProps = {};
+
+    function buildNoruRichWorldProps() {
+      const dummy = new THREE.Object3D();
+      const col = new THREE.Color();
+      let seed = 4219;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+      // 1. ÂNCORAS DA LAGOA (Píer, Barco e 16 Vitórias-Régias Tripo GLB sobre a água animada em -14, 2)
+      const pierAnchor = new THREE.Group();
+      pierAnchor.position.set(-9.4, pondWaterY, 2.5);
+      pierAnchor.rotation.y = -0.22;
+      scene.add(pierAnchor);
+      scenePropAnchors.pier = pierAnchor;
+
+      const boatAnchor = new THREE.Group();
+      boatAnchor.position.set(-12.8, pondWaterY, 5.2);
+      boatAnchor.rotation.y = 0.62;
+      boatAnchor.userData.baseY = pondWaterY;
+      scene.add(boatAnchor);
+      scenePropAnchors.barco = boatAnchor;
+      animatedCampProps.rowboat = boatAnchor;
+
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + rnd() * 0.38;
+        const rad = 1.9 + rnd() * 5.6;
+        const lx = -14 + Math.cos(ang) * rad;
+        const lz = 2 + Math.sin(ang) * rad;
+        if (Math.hypot(lx - (-9.4), lz - 2.5) < 2.9 || Math.hypot(lx - (-12.8), lz - 5.2) < 2.3) continue;
+        const padAnchor = new THREE.Group();
+        const ps = 0.78 + rnd() * 0.52;
+        padAnchor.position.set(lx, pondWaterY + 0.02, lz);
+        padAnchor.rotation.y = rnd() * Math.PI * 2;
+        padAnchor.userData.scaleMul = ps;
+        scene.add(padAnchor);
+        scenePropAnchors.vitoriasRegias.push(padAnchor);
+        animatedCampProps.lilyPads.push({ mesh: padAnchor, baseY: pondWaterY + 0.02, phase: rnd() * 6.28 });
+      }
+
+      // 2. ÂNCORAS DO ACAMPAMENTO NORU (Fogueira com brilho laranja, Baú, Banco e 6 Tochas Tripo GLB)
+      const fireX = 7.4;
+      const fireZ = 19.6;
+      const fireY = groundHeightAt(fireX, fireZ);
+      const campFireAnchor = new THREE.Group();
+      campFireAnchor.position.set(fireX, fireY, fireZ);
+      const flameTex = createSoftSpriteTexture('rgba(255,244,180,1)', 'rgba(255,136,36,0.88)', 'rgba(255,60,10,0)');
+      for (let i = 0; i < 3; i++) {
+        const flame = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        flame.position.set((i - 1) * 0.14, 0.78 + i * 0.18, (i % 2 - 0.5) * 0.1);
+        flame.scale.set(1.25 - i * 0.18, 1.55 - i * 0.15, 1);
+        campFireAnchor.add(flame);
+        animatedCampProps.campfireFlames.push({ sprite: flame, baseY: flame.position.y, baseScale: flame.scale.x, phase: i * 2.1 });
+      }
+      const campLight = new THREE.PointLight(0xff8428, 8.2, 18, 1.35);
+      campLight.position.set(0, 1.5, 0);
+      campFireAnchor.add(campLight);
+      animatedCampProps.campfireLight = campLight;
+      scene.add(campFireAnchor);
+      scenePropAnchors.fogueira = campFireAnchor;
+
+      const chestAnchor = new THREE.Group();
+      chestAnchor.position.set(9.8, groundHeightAt(9.8, 18.0), 18.0);
+      chestAnchor.rotation.y = -0.58;
+      scene.add(chestAnchor);
+      scenePropAnchors.bau = chestAnchor;
+
+      const benchAnchor = new THREE.Group();
+      benchAnchor.position.set(5.4, groundHeightAt(5.4, 20.9), 20.9);
+      benchAnchor.rotation.y = 0.68;
+      scene.add(benchAnchor);
+      scenePropAnchors.banco = benchAnchor;
+
+      const torchSpots = [
+        [6.1, 17.5],
+        [12.3, 19.3],
+        [3.6, 25.0],
+        [-7.2, 5.2],
+        [-4.6, -14.8],
+        [5.8, 10.6],
+      ];
+      for (let i = 0; i < torchSpots.length; i++) {
+        const [tx, tz] = torchSpots[i];
+        const tg = new THREE.Group();
+        tg.position.set(tx, groundHeightAt(tx, tz), tz);
+        tg.rotation.y = (i * 1.3) % (Math.PI * 2);
+        const tf = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        tf.position.y = 2.48;
+        tf.scale.set(0.95, 1.15, 1);
+        tg.add(tf);
+        animatedCampProps.torchFlames.push({ sprite: tf, phase: i * 1.7 });
+        scene.add(tg);
+        scenePropAnchors.tochas.push(tg);
+      }
+
+      // 3. POSIÇÕES DAS PEDRAS COM MUSGO (instanciadas pelo Tripo GLB 23-pedras-musgo.glb em mountScenePropModel)
+      const rockBlocked = (x, z) =>
+        pathFactorAt(x, z) > 0.16 ||
+        Math.hypot(x - 0, z - 17.5) < 4.5 ||
+        Math.hypot(x - 0, z - 36.5) < 6.8 ||
+        Math.hypot(x - 42.5, z - 8) < 8.0 ||
+        Math.hypot(x + 35.5, z + 4.5) < 6.5 ||
+        Math.hypot(x + 14, z - 2) < 8.8 ||
+        Math.hypot(x - 7.4, z - 19.6) < 4.5;
+
+      for (let t = 0; t < 550 && scenePropAnchors.pedrasMusgo.length < 78; t++) {
+        const x = (rnd() - 0.5) * 114;
+        const z = -62 + rnd() * 108;
+        if (rockBlocked(x, z)) continue;
+        const nearShore = Math.abs(Math.hypot(x + 14, z - 2) - 10.2) < 2.6;
+        const nearPath = pathFactorAt(x, z) > 0.02 && pathFactorAt(x, z) <= 0.16;
+        if (!nearShore && !nearPath && rnd() > 0.35) continue;
+        scenePropAnchors.pedrasMusgo.push({
+          x,
+          y: groundHeightAt(x, z),
+          z,
+          s: 0.65 + rnd() * 0.85,
+          rot: rnd() * Math.PI * 2,
+        });
+      }
+
+      // 4. MOITAS DE FLORES AMARELAS ESPALHADAS (arbusto verde escuro + buquês amarelos)
+      const bushSpots = [];
+      for (let t = 0; t < 700 && bushSpots.length < 110; t++) {
+        const x = (rnd() - 0.5) * 110;
+        const z = -58 + rnd() * 106;
+        if (rockBlocked(x, z)) continue;
+        bushSpots.push({ x, z, s: 0.52 + rnd() * 0.55, rot: rnd() * Math.PI * 2 });
+      }
+      const shrubGeo = new THREE.DodecahedronGeometry(0.62, 1);
+      const shrubMat = new THREE.MeshLambertMaterial({ color: 0x2d7434 });
+      const shrubInst = new THREE.InstancedMesh(shrubGeo, shrubMat, bushSpots.length);
+      shrubInst.castShadow = true;
+      shrubInst.receiveShadow = true;
+
+      const bloomGeo = new THREE.IcosahedronGeometry(0.18, 0);
+      const bloomMat = new THREE.MeshLambertMaterial({ color: 0xffe03b, emissive: 0x423006, emissiveIntensity: 0.25 });
+      const bloomInst = new THREE.InstancedMesh(bloomGeo, bloomMat, bushSpots.length * 4);
+      let bIdx = 0;
+      bushSpots.forEach((bs, i) => {
+        const by = groundHeightAt(bs.x, bs.z) + bs.s * 0.26;
+        dummy.position.set(bs.x, by, bs.z);
+        dummy.rotation.set(0, bs.rot, 0);
+        dummy.scale.set(bs.s * 1.15, bs.s * 0.65, bs.s * 1.05);
+        dummy.updateMatrix();
+        shrubInst.setMatrixAt(i, dummy.matrix);
+        col.setRGB(0.84 + (i % 3) * 0.12, 0.96 + (i % 4) * 0.05, 0.82);
+        shrubInst.setColorAt(i, col);
+
+        for (let k = 0; k < 4; k++) {
+          const a = bs.rot + (k / 4) * Math.PI * 2;
+          dummy.position.set(
+            bs.x + Math.cos(a) * bs.s * 0.42,
+            by + bs.s * (0.28 + (k % 2) * 0.12),
+            bs.z + Math.sin(a) * bs.s * 0.42
+          );
+          dummy.rotation.set(k, a, 0);
+          dummy.scale.setScalar(bs.s * (0.85 + (k % 2) * 0.3));
+          dummy.updateMatrix();
+          bloomInst.setMatrixAt(bIdx++, dummy.matrix);
+        }
+      });
+      shrubInst.instanceMatrix.needsUpdate = true;
+      if (shrubInst.instanceColor) shrubInst.instanceColor.needsUpdate = true;
+      bloomInst.instanceMatrix.needsUpdate = true;
+      shrubInst.computeBoundingSphere();
+      bloomInst.computeBoundingSphere();
+      scene.add(shrubInst, bloomInst);
+
+      // 5. ÁRVORES DENSAS VERDE-ESCURAS ESTILIZADAS + CAMADAS DE FLORESTA NO HORIZONTE (PROFUNDIDADE ATMOSFÉRICA)
+      const nearTrees = [];
+      for (let t = 0; t < 440 && nearTrees.length < 46; t++) {
+        const ang = rnd() * Math.PI * 2;
+        const rad = 25 + rnd() * 34;
+        const x = Math.cos(ang) * rad;
+        const z = Math.sin(ang) * rad - 4;
+        if (pathFactorAt(x, z) > 0.08) continue;
+        // Mantém a linha de visão da câmera inicial e a clareira central sempre limpas!
+        if (Math.hypot(x - 16, z - 32) < 13.5 || Math.hypot(x - 10, z - 22) < 11.5) continue;
+        if (Math.hypot(x - 0, z - 17.5) < 12 || Math.hypot(x - 0, z - 36.5) < 11) continue;
+        if (Math.hypot(x - 42.5, z - 8) < 11 || Math.hypot(x + 35.5, z + 4.5) < 10) continue;
+        if (Math.hypot(x + 14, z - 2) < 12 || Math.hypot(x, z + 50) < 13) continue;
+        if (Math.hypot(x + 20.5, z - 12) < 6 || Math.hypot(x + 7.5, z + 17.5) < 6 || Math.hypot(x - 11.5, z - 22) < 7) continue;
+        nearTrees.push({ x, z, s: 0.95 + rnd() * 0.65, rot: rnd() * Math.PI * 2 });
+      }
+      // Silhuetas de floresta distantes em 2 anéis pelas colinas do fundo (horizonte com profundidade real!)
+      const horizonTrees = [];
+      for (let i = 0; i < 150; i++) {
+        const ang = (i / 150) * Math.PI * 2 + (rnd() - 0.5) * 0.09;
+        const rad = i < 80 ? (60 + rnd() * 26) : (88 + rnd() * 44);
+        const x = Math.cos(ang) * rad;
+        const z = Math.sin(ang) * rad - 8;
+        horizonTrees.push({ x, z, s: 1.45 + rnd() * 1.15, rot: rnd() * Math.PI * 2 });
+      }
+
+      const allStyledTrees = [...nearTrees, ...horizonTrees];
+      const trunkGeo = new THREE.CylinderGeometry(0.28, 0.44, 2.8, 7);
+      trunkGeo.translate(0, 1.4, 0);
+      const canopyLowGeo = new THREE.DodecahedronGeometry(1.95, 1);
+      canopyLowGeo.translate(0, 3.6, 0);
+      const canopyMidGeo = new THREE.DodecahedronGeometry(1.52, 1);
+      canopyMidGeo.translate(0.18, 5.1, -0.1);
+      const canopyTopGeo = new THREE.DodecahedronGeometry(1.05, 1);
+      canopyTopGeo.translate(-0.12, 6.2, 0.12);
+
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.92 });
+      const canopyDeepMat = new THREE.MeshLambertMaterial({ color: 0x246632 });
+      const canopyRichMat = new THREE.MeshLambertMaterial({ color: 0x2f7d3a });
+
+      const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, allStyledTrees.length);
+      const canLowInst = new THREE.InstancedMesh(canopyLowGeo, canopyDeepMat, allStyledTrees.length);
+      const canMidInst = new THREE.InstancedMesh(canopyMidGeo, canopyRichMat, allStyledTrees.length);
+      const canTopInst = new THREE.InstancedMesh(canopyTopGeo, canopyRichMat, allStyledTrees.length);
+
+      trunkInst.castShadow = true;
+      canLowInst.castShadow = true;
+      canMidInst.castShadow = true;
+      canTopInst.castShadow = true;
+      canLowInst.receiveShadow = true;
+      canMidInst.receiveShadow = true;
+
+      allStyledTrees.forEach((tr, i) => {
+        const ty = groundHeightAt(tr.x, tr.z) - 0.15;
+        dummy.position.set(tr.x, ty, tr.z);
+        dummy.rotation.set(0, tr.rot, 0);
+        dummy.scale.set(tr.s, tr.s * (0.95 + (i % 4) * 0.08), tr.s);
+        dummy.updateMatrix();
+        trunkInst.setMatrixAt(i, dummy.matrix);
+        canLowInst.setMatrixAt(i, dummy.matrix);
+        canMidInst.setMatrixAt(i, dummy.matrix);
+        canTopInst.setMatrixAt(i, dummy.matrix);
+
+        const v = 0.84 + (i % 5) * 0.065;
+        col.setRGB(v * 0.92, v * 1.06, v * 0.90);
+        canLowInst.setColorAt(i, col);
+        col.setRGB(v * 1.02, v * 1.12, v * 0.90);
+        canMidInst.setColorAt(i, col);
+        canTopInst.setColorAt(i, col);
+      });
+      for (const inst of [trunkInst, canLowInst, canMidInst, canTopInst]) {
+        inst.instanceMatrix.needsUpdate = true;
+        if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+        inst.computeBoundingSphere();
+        scene.add(inst);
+      }
+
+      // 6. NÉVOA SUAVE NAS BORDAS DA MATA (nunca cobre o Kaelen nem os inimigos!)
+      const mistTex = createSoftSpriteTexture('rgba(206,232,250,0.42)', 'rgba(178,214,242,0.18)', 'rgba(164,206,240,0)');
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const rad = 44 + (i % 3) * 14;
+        const mx = Math.cos(ang) * rad;
+        const mz = Math.sin(ang) * rad - 8;
+        const mist = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: mistTex, transparent: true, opacity: 0.45, depthWrite: false })
+        );
+        mist.position.set(mx, groundHeightAt(mx, mz) + 3.8, mz);
+        mist.scale.set(22, 9, 1);
+        scene.add(mist);
+      }
+    }
+    buildNoruRichWorldProps();
 
     // Load attached concept art for NPC portraits & Grimoire cards
     const loadedArt = {};
@@ -2695,8 +3091,16 @@
     const shadowTex = createContactShadowTexture();
     function makeContactShadow(radius = 1.0) {
       const m = new THREE.Mesh(
-        new THREE.CircleGeometry(radius, 20),
-        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.48, depthWrite: false })
+        new THREE.CircleGeometry(radius, 24),
+        new THREE.MeshBasicMaterial({
+          map: shadowTex,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        })
       );
       m.rotation.x = -Math.PI / 2;
       return m;
@@ -3008,8 +3412,8 @@
       root.traverse((ch) => {
         if (ch.isMesh) {
           ch.frustumCulled = false;
-          ch.castShadow = !isSoftwareGl;
-          ch.receiveShadow = !isSoftwareGl;
+          ch.castShadow = true;
+          ch.receiveShadow = true;
         }
       });
 
@@ -3073,8 +3477,8 @@
       root.traverse((ch) => {
         if (ch.isMesh) {
           ch.frustumCulled = false;
-          ch.castShadow = !isSoftwareGl;
-          ch.receiveShadow = !isSoftwareGl;
+          ch.castShadow = true;
+          ch.receiveShadow = true;
         }
       });
 
@@ -3166,8 +3570,8 @@
       root.traverse((ch) => {
         if (ch.isMesh) {
           ch.frustumCulled = false;
-          ch.castShadow = !isSoftwareGl;
-          ch.receiveShadow = !isSoftwareGl;
+          ch.castShadow = true;
+          ch.receiveShadow = true;
         }
       });
 
@@ -3191,36 +3595,287 @@
       return Number.isFinite(size.x) && Number.isFinite(size.y) && size.length() > 0.05;
     }
 
-    function canRenderSkinnedGLB(root) {
-      let maxBones = 0;
+    // ==================== RIG INSPECTION & UNIVERSAL SKELETAL/EFFECT POLICY ====================
+    // Regra obrigatória: checagem de ossos decide SÓ COMO animar, NUNCA SE o modelo 3D aparece!
+    const actorRigStatus = {
+      kaelen: { loaded: false, modelVisible: 'fallback', animMode: 'fallback', boneCount: 0, embeddedClips: 0, deviceSkeletonFallback: false },
+      sylphie: { loaded: false, modelVisible: 'fallback', animMode: 'fallback', boneCount: 0, embeddedClips: 0, deviceSkeletonFallback: false },
+      golem: { loaded: false, modelVisible: 'fallback', animMode: 'fallback', boneCount: 0, embeddedClips: 0, deviceSkeletonFallback: false },
+      guardiao: { loaded: false, modelVisible: 'fallback', animMode: 'fallback', boneCount: 0, embeddedClips: 0, deviceSkeletonFallback: false },
+      espiritoFloresta: { loaded: false, modelVisible: 'fallback', animMode: 'fallback', boneCount: 0, embeddedClips: 0, deviceSkeletonFallback: false },
+    };
+
+    function inspectActorRig(root) {
+      let boneCount = 0;
+      let maxSkinBones = 0;
       root.traverse((ch) => {
+        if (ch.isBone || ch.type === 'Bone') boneCount++;
         if (ch.isSkinnedMesh && ch.skeleton && ch.skeleton.bones) {
-          maxBones = Math.max(maxBones, ch.skeleton.bones.length);
+          maxSkinBones = Math.max(maxSkinBones, ch.skeleton.bones.length);
         }
       });
-      if (maxBones === 0) return true;
       const gl = renderer.getContext();
       const caps = renderer.capabilities;
       const supportsFloatTex = caps.isWebGL2 || !!renderer.extensions.get('OES_texture_float');
-      const maxVertUniforms = gl ? gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) : 0;
-      return supportsFloatTex && maxVertUniforms >= 128;
+      const maxVertUniforms = gl ? gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) : 256;
+      const canUseSkeletonOnDevice = maxSkinBones === 0 || (supportsFloatTex && maxVertUniforms >= 128);
+      return { boneCount, maxSkinBones, canUseSkeletonOnDevice };
     }
 
-    // ==================== PLAYER STATE, GREEN NORU FOOT RING & PROCEDURAL RIG ====================
+    // Constrói AnimationMixer + AnimationClips esqueléticos para QUALQUER GLB rigado (Mixamo ou genérico)
+    function buildActorSkeletonSystem(model, embeddedClips = []) {
+      const bones = {};
+      const rest = {};
+      const fullNames = {};
+      const allBones = [];
+      model.traverse((obj) => {
+        if (obj.isBone || obj.type === 'Bone') {
+          allBones.push(obj);
+          const clean = obj.name.replace(/^mixamorig:?/i, '');
+          bones[clean] = obj;
+          fullNames[clean] = obj.name;
+          rest[clean] = { quat: obj.quaternion.clone(), pos: obj.position.clone() };
+        }
+      });
+      if (allBones.length === 0) return null;
+
+      // Mapeia nomes genéricos caso o rig não seja Mixamo
+      const findKey = (patterns) => {
+        for (const p of patterns) {
+          const hit = Object.keys(bones).find((k) => p.test(k));
+          if (hit) return hit;
+        }
+        return null;
+      };
+      const map = {
+        hips: findKey([/^hips$/i, /pelvis/i, /root/i, /hip/i]),
+        spine: findKey([/^spine$/i, /spine_?0?1/i, /chest/i, /torso/i]),
+        head: findKey([/^head$/i, /neck/i]),
+        lUpLeg: findKey([/^leftupleg$/i, /thigh.*l/i, /l.*thigh/i, /upleg.*l/i, /left.*leg/i]),
+        lLeg: findKey([/^leftleg$/i, /shin.*l/i, /calf.*l/i, /knee.*l/i]),
+        rUpLeg: findKey([/^rightupleg$/i, /thigh.*r/i, /r.*thigh/i, /upleg.*r/i, /right.*leg/i]),
+        rLeg: findKey([/^rightleg$/i, /shin.*r/i, /calf.*r/i, /knee.*r/i]),
+        lArm: findKey([/^leftarm$/i, /upperarm.*l/i, /l.*arm/i, /wing.*l/i, /left.*wing/i]),
+        rArm: findKey([/^rightarm$/i, /upperarm.*r/i, /r.*arm/i, /wing.*r/i, /right.*wing/i]),
+      };
+
+      const mixer = new THREE.AnimationMixer(model);
+      const actions = {};
+      if (embeddedClips && embeddedClips.length > 0) {
+        embeddedClips.forEach((clip) => {
+          const nm = (clip.name || '').toLowerCase();
+          const act = mixer.clipAction(clip);
+          if (/walk|run|move|locomotion/i.test(nm)) actions.walk = act;
+          else if (/idle|breath|stand/i.test(nm)) actions.idle = act;
+          else if (/attack|cast|slash|punch/i.test(nm)) actions.attack = act;
+          else if (!actions.walk) actions.walk = act;
+        });
+      }
+
+      const qTrack = (mappedKey, times, deltas) => {
+        if (!mappedKey || !fullNames[mappedKey] || !rest[mappedKey]) return null;
+        const baseQ = rest[mappedKey].quat;
+        const vals = [];
+        const e = new THREE.Euler(0, 0, 0, 'XYZ');
+        const dq = new THREE.Quaternion();
+        const oq = new THREE.Quaternion();
+        for (const [rx, ry, rz] of deltas) {
+          e.set(rx, ry, rz, 'XYZ');
+          dq.setFromEuler(e);
+          oq.copy(baseQ).multiply(dq);
+          vals.push(oq.x, oq.y, oq.z, oq.w);
+        }
+        return new THREE.QuaternionKeyframeTrack(`${fullNames[mappedKey]}.quaternion`, times, vals);
+      };
+
+      const pTrack = (mappedKey, times, offsets) => {
+        if (!mappedKey || !fullNames[mappedKey] || !rest[mappedKey]) return null;
+        const baseP = rest[mappedKey].pos;
+        const vals = [];
+        for (const [dx, dy, dz] of offsets) vals.push(baseP.x + dx, baseP.y + dy, baseP.z + dz);
+        return new THREE.VectorKeyframeTrack(`${fullNames[mappedKey]}.position`, times, vals);
+      };
+
+      if (!actions.idle) {
+        const t = [0, 0.9, 1.8];
+        const tracks = [
+          qTrack(map.spine, t, [[0.02, 0, 0], [0.08, 0.03, 0], [0.02, 0, 0]]),
+          qTrack(map.head, t, [[0, -0.06, 0], [0, 0.06, 0], [0, -0.06, 0]]),
+          qTrack(map.lArm, t, [[0, 0, 0.08], [0, 0, 0.16], [0, 0, 0.08]]),
+          qTrack(map.rArm, t, [[0, 0, -0.08], [0, 0, -0.16], [0, 0, -0.08]]),
+          pTrack(map.hips, t, [[0, 0, 0], [0, 0.02, 0], [0, 0, 0]]),
+        ].filter(Boolean);
+        actions.idle = mixer.clipAction(new THREE.AnimationClip('actor_idle', 1.8, tracks));
+      }
+
+      if (!actions.walk) {
+        const t = [0, 0.22, 0.44, 0.66, 0.88];
+        const tracks = [
+          qTrack(map.lUpLeg, t, [[0.52, 0, 0], [0.06, 0, 0], [-0.48, 0, 0], [-0.05, 0, 0], [0.52, 0, 0]]),
+          qTrack(map.lLeg, t, [[0.10, 0, 0], [0.56, 0, 0], [0.16, 0, 0], [0.05, 0, 0], [0.10, 0, 0]]),
+          qTrack(map.rUpLeg, t, [[-0.48, 0, 0], [-0.05, 0, 0], [0.52, 0, 0], [0.06, 0, 0], [-0.48, 0, 0]]),
+          qTrack(map.rLeg, t, [[0.16, 0, 0], [0.05, 0, 0], [0.10, 0, 0], [0.56, 0, 0], [0.16, 0, 0]]),
+          qTrack(map.spine, t, [[0.10, 0.10, 0], [0.08, 0, 0], [0.10, -0.10, 0], [0.08, 0, 0], [0.10, 0.10, 0]]),
+          qTrack(map.lArm, t, [[-0.45, 0, 0.12], [0, 0, 0.15], [0.45, 0, 0.12], [0, 0, 0.15], [-0.45, 0, 0.12]]),
+          qTrack(map.rArm, t, [[0.45, 0, -0.12], [0, 0, -0.15], [-0.45, 0, -0.12], [0, 0, -0.15], [0.45, 0, -0.12]]),
+          pTrack(map.hips, t, [[0, 0, 0], [0, 0.04, 0], [0, 0, 0], [0, 0.04, 0], [0, 0, 0]]),
+        ].filter(Boolean);
+        actions.walk = mixer.clipAction(new THREE.AnimationClip('actor_walk', 0.88, tracks));
+      }
+
+      if (!actions.attack) {
+        const t = [0, 0.18, 0.36, 0.56];
+        const tracks = [
+          qTrack(map.spine, t, [[0, 0, 0], [-0.22, -0.20, 0], [0.28, 0.25, 0], [0, 0, 0]]),
+          qTrack(map.rArm, t, [[0, 0, 0], [-1.25, 0, -0.22], [0.65, 0.20, -0.10], [0, 0, 0]]),
+          qTrack(map.lArm, t, [[0, 0, 0], [-0.55, 0, 0.25], [0.25, 0, 0.12], [0, 0, 0]]),
+        ].filter(Boolean);
+        const atkAct = mixer.clipAction(new THREE.AnimationClip('actor_attack', 0.56, tracks));
+        atkAct.setLoop(THREE.LoopOnce, 1);
+        actions.attack = atkAct;
+      }
+
+      if (actions.idle) actions.idle.play();
+      return { mixer, actions, active: 'idle', boneCount: allBones.length };
+    }
+
+    // ==================== PERSONAGEM VIVA SYLPHIE EM MYRWOOD (05-sylphie-isolada.glb) ====================
+    const sylphieActor = {
+      homeX: -7.4,
+      homeZ: 11.8,
+      x: -7.4,
+      y: groundHeightAt(-7.4, 11.8),
+      z: 11.8,
+      yaw: 0.6,
+      walkPhase: 0,
+      hasGLB: false,
+      animMode: 'fallback',
+      skeletonSys: null,
+      shaderUniforms: null,
+      placeholder: null,
+      group: new THREE.Group(),
+      visual: new THREE.Group(),
+    };
+    sylphieActor.group.position.set(sylphieActor.x, sylphieActor.y, sylphieActor.z);
+    sylphieActor.group.add(sylphieActor.visual);
+    const sylphieShadow = makeContactShadow(1.38);
+    sylphieShadow.position.y = 0.04;
+    sylphieActor.group.add(sylphieShadow);
+    const sylphieRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.76, 1.0, 28).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x6be8ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+    );
+    sylphieRing.position.y = 0.055;
+    sylphieActor.group.add(sylphieRing);
+    // Placeholder temporário REMOVIDO assim que 05-sylphie-isolada.glb carregar!
+    sylphieActor.placeholder = createFallbackSpiritModel();
+    sylphieActor.visual.add(sylphieActor.placeholder);
+    scene.add(sylphieActor.group);
+
+    function mountSylphieGLB(srcModel, embeddedClips = []) {
+      if (!srcModel || !hasValidRenderableGeometry(srcModel)) return;
+      const rig = inspectActorRig(srcModel);
+      const clone = rig.boneCount > 0 ? SkeletonUtils.clone(srcModel) : srcModel.clone(true);
+      clone.scale.setScalar(2.85);
+      const animUniforms = { uTime: { value: 0 }, uWalkPhase: { value: 0 }, uMoveBlend: { value: 1 } };
+
+      const useSkeleton = rig.boneCount > 0 && rig.canUseSkeletonOnDevice;
+      clone.traverse((ch) => {
+        if (ch.isMesh) {
+          ch.frustumCulled = false;
+          ch.castShadow = true;
+          ch.receiveShadow = true;
+          if (ch.material && !useSkeleton) {
+            ch.material = ch.material.clone();
+            ch.material.customProgramCacheKey = () => 'sylphie-walk-v3';
+            ch.material.onBeforeCompile = (shader) => {
+              shader.uniforms.uTime = animUniforms.uTime;
+              shader.uniforms.uWalkPhase = animUniforms.uWalkPhase;
+              shader.uniforms.uMoveBlend = animUniforms.uMoveBlend;
+              shader.vertexShader = 'uniform float uTime;\nuniform float uWalkPhase;\nuniform float uMoveBlend;\n' + shader.vertexShader;
+              shader.vertexShader = shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>
+                float lowerS = 1.0 - smoothstep(0.05, 0.36, transformed.y);
+                float sideS = transformed.x >= 0.0 ? 1.0 : -1.0;
+                transformed.z += sin(uWalkPhase) * sideS * 0.065 * lowerS * uMoveBlend;
+                float wingMask = smoothstep(0.08, 0.26, abs(transformed.x));
+                transformed.z += sin(uTime * 8.5 + transformed.y * 4.5) * 0.055 * wingMask;
+                transformed.y += sin(uTime * 3.0) * 0.018;`
+              );
+            };
+          }
+        }
+      });
+
+      // Remove completamente o placeholder em código assim que o GLB da Tripo aparecer!
+      if (sylphieActor.placeholder) {
+        sylphieActor.visual.remove(sylphieActor.placeholder);
+        sylphieActor.placeholder = null;
+      }
+      sylphieActor.visual.add(clone);
+      sylphieActor.hasGLB = true;
+      sylphieActor.shaderUniforms = useSkeleton ? null : animUniforms;
+      sylphieActor.skeletonSys = useSkeleton ? buildActorSkeletonSystem(clone, embeddedClips) : null;
+      sylphieActor.animMode = useSkeleton ? 'skeleton' : 'effect';
+      actorRigStatus.sylphie = {
+        loaded: true,
+        modelVisible: 'glb',
+        animMode: sylphieActor.animMode,
+        boneCount: rig.boneCount,
+        embeddedClips: embeddedClips.length,
+        deviceSkeletonFallback: rig.boneCount > 0 && !rig.canUseSkeletonOnDevice,
+      };
+    }
+
+    function updateSylphieActor(dt) {
+      // Caminhada suave ao redor da margem da Lagoa Encantada
+      const t = elapsed * 0.48;
+      const nextX = sylphieActor.homeX + Math.cos(t) * 2.4;
+      const nextZ = sylphieActor.homeZ + Math.sin(t) * 2.0;
+      const dx = nextX - sylphieActor.x;
+      const dz = nextZ - sylphieActor.z;
+      const spd = Math.hypot(dx, dz) / Math.max(0.001, dt);
+      sylphieActor.x = nextX;
+      sylphieActor.z = nextZ;
+      sylphieActor.y = groundHeightAt(nextX, nextZ);
+      sylphieActor.yaw = Math.atan2(dx, dz);
+      sylphieActor.walkPhase += Math.max(1.8, spd * 2.2) * dt;
+
+      sylphieActor.group.position.set(sylphieActor.x, sylphieActor.y, sylphieActor.z);
+      sylphieActor.visual.rotation.y = sylphieActor.yaw;
+      sylphieActor.visual.position.y = 0.08 + Math.abs(Math.sin(sylphieActor.walkPhase)) * 0.09;
+      sylphieActor.visual.rotation.z = Math.sin(sylphieActor.walkPhase) * 0.04;
+
+      if (sylphieActor.skeletonSys) {
+        const sys = sylphieActor.skeletonSys;
+        if (sys.active !== 'walk' && sys.actions.walk) {
+          if (sys.actions[sys.active]) sys.actions[sys.active].crossFadeTo(sys.actions.walk.reset().play(), 0.2, false);
+          sys.active = 'walk';
+        }
+        sys.mixer.update(dt);
+      } else if (sylphieActor.shaderUniforms) {
+        sylphieActor.shaderUniforms.uTime.value = elapsed;
+        sylphieActor.shaderUniforms.uWalkPhase.value = sylphieActor.walkPhase;
+        sylphieActor.shaderUniforms.uMoveBlend.value = 1.0;
+      }
+    }
+
+    // ==================== PLAYER STATE, GREEN NORU FOOT RING & SKELETAL ANIMATION MIXER ====================
     const playerRoot = new THREE.Group();
     scene.add(playerRoot);
 
     const playerVisual = new THREE.Group();
     playerRoot.add(playerVisual);
 
-    // Stylized Noru green selection ring + soft contact shadow tracking terrain under Kaelen's feet
+    // Stylized Noru green selection ring + crisp contact shadow tracking terrain under Kaelen's feet
     const playerFootRing = new THREE.Group();
-    const playerShadow = makeContactShadow(1.22);
-    playerShadow.position.y = 0.01;
+    const playerShadow = makeContactShadow(1.42);
+    playerShadow.position.y = 0.015;
     playerFootRing.add(playerShadow);
 
     const footOuterRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.88, 1.18, 36).rotateX(-Math.PI / 2),
+      new THREE.RingGeometry(0.92, 1.24, 36).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
         color: 0x38f26e,
         transparent: true,
@@ -3231,11 +3886,11 @@
         polygonOffsetFactor: -1,
       })
     );
-    footOuterRing.position.y = 0.04;
+    footOuterRing.position.y = 0.045;
     playerFootRing.add(footOuterRing);
 
     const footInnerDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.88, 32).rotateX(-Math.PI / 2),
+      new THREE.CircleGeometry(0.92, 32).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
         color: 0x5eff8d,
         transparent: true,
@@ -3244,9 +3899,9 @@
         depthWrite: false,
       })
     );
-    footInnerDisc.position.y = 0.03;
+    footInnerDisc.position.y = 0.032;
     playerFootRing.add(footInnerDisc);
-    alignGroupToTerrain(playerFootRing, 0, 22, 0.13);
+    alignGroupToTerrain(playerFootRing, 0, 17.5, 0.13);
     scene.add(playerFootRing);
 
     // Subtle magical staff aura when casting
@@ -3265,12 +3920,12 @@
 
     const player = {
       x: 0,
-      y: groundHeightAt(0, 22),
-      z: 22,
+      y: groundHeightAt(0, 17.5),
+      z: 17.5,
       vx: 0,
       vy: 0,
       vz: 0,
-      yaw: Math.PI, // Facing North (-Z) from spawn (0, 22) toward Myrwood & Portal!
+      yaw: Math.PI, // Facing North (-Z) along the clearing trail toward Myrwood enemies & Portal!
       grounded: true,
       coyoteTimer: 0,
       jumpBuffer: 0,
@@ -3287,6 +3942,9 @@
       squashY: 1,
       bones: null,
       boneRest: null,
+      mixer: null,
+      animActions: null,
+      activeClipName: 'idle',
       fallbackModel: null,
       fallbackParts: null,
       model: null,
@@ -3294,20 +3952,25 @@
     playerRoot.position.set(player.x, player.y, player.z);
     playerRoot.rotation.y = player.yaw;
 
-    // Mount stylized 3D fallback Kaelen IMMEDIATELY so player is NEVER invisible on frame 0 or mobile
+    // Mount stylized 3D fallback Kaelen temporarily while Tripo kaelen-rigged.glb loads (never invisible on frame 0)
     const kaelenFallback = createFallbackKaelenModel();
     playerVisual.add(kaelenFallback);
     player.fallbackModel = kaelenFallback;
     player.fallbackParts = kaelenFallback.userData.fallbackParts;
 
-    function bindKaelenRig(model) {
+    // Build real skeletal THREE.AnimationMixer + keyframed AnimationClips for kaelen-rigged.glb (45-bone mixamorig:* rig)
+    function bindKaelenRig(model, embeddedClips = []) {
       const bones = {};
       const rest = {};
+      const fullNameMap = {};
       model.traverse((obj) => {
         if (obj.isBone || obj.type === 'Bone') {
           const shortName = obj.name.replace(/^mixamorig:?/, '');
           bones[shortName] = obj;
+          fullNameMap[shortName] = obj.name;
           rest[shortName] = {
+            quat: obj.quaternion.clone(),
+            pos: obj.position.clone(),
             x: obj.rotation.x,
             y: obj.rotation.y,
             z: obj.rotation.z,
@@ -3317,6 +3980,176 @@
       });
       player.bones = bones;
       player.boneRest = rest;
+
+      const mixer = new THREE.AnimationMixer(model);
+      const actions = {};
+
+      if (embeddedClips && embeddedClips.length > 0) {
+        // Use embedded GLB clips automatically if ever provided
+        embeddedClips.forEach((clip) => {
+          const k = clip.name.toLowerCase();
+          actions[k] = mixer.clipAction(clip);
+        });
+      }
+
+      // Helper to compose keyframed QuaternionKeyframeTrack deltas directly onto Kaelen's exact bind-pose quaternions
+      const qTrack = (shortName, times, eulerDeltas) => {
+        const boneName = fullNameMap[shortName];
+        const base = rest[shortName];
+        if (!boneName || !base) return null;
+        const values = [];
+        const tmpEuler = new THREE.Euler(0, 0, 0, 'XYZ');
+        const tmpDelta = new THREE.Quaternion();
+        const tmpOut = new THREE.Quaternion();
+        for (const [rx, ry, rz] of eulerDeltas) {
+          tmpEuler.set(rx, ry, rz, 'XYZ');
+          tmpDelta.setFromEuler(tmpEuler);
+          tmpOut.copy(base.quat).multiply(tmpDelta);
+          values.push(tmpOut.x, tmpOut.y, tmpOut.z, tmpOut.w);
+        }
+        return new THREE.QuaternionKeyframeTrack(`${boneName}.quaternion`, times, values);
+      };
+
+      const pTrack = (shortName, times, offsets) => {
+        const boneName = fullNameMap[shortName];
+        const base = rest[shortName];
+        if (!boneName || !base) return null;
+        const values = [];
+        for (const [dx, dy, dz] of offsets) {
+          values.push(base.pos.x + dx, base.pos.y + dy, base.pos.z + dz);
+        }
+        return new THREE.VectorKeyframeTrack(`${boneName}.position`, times, values);
+      };
+
+      const makeClip = (name, duration, tracks) =>
+        new THREE.AnimationClip(name, duration, tracks.filter(Boolean));
+
+      // 1. IDLE (breathing, calm staff hold, subtle head scan)
+      const idleT = [0, 1.0, 2.0];
+      const idleClip = makeClip('idle', 2.0, [
+        qTrack('Spine', idleT, [[0.02, 0, 0], [0.075, 0.02, 0], [0.02, 0, 0]]),
+        qTrack('Spine1', idleT, [[0.01, 0, 0], [0.05, -0.02, 0], [0.01, 0, 0]]),
+        qTrack('Head', idleT, [[0, -0.06, 0], [-0.02, 0.08, 0], [0, -0.06, 0]]),
+        qTrack('LeftArm', idleT, [[0.05, 0, 0.14], [0.10, 0, 0.18], [0.05, 0, 0.14]]),
+        qTrack('RightArm', idleT, [[-0.14, 0, -0.14], [-0.20, 0, -0.18], [-0.14, 0, -0.14]]),
+        qTrack('RightForeArm', idleT, [[-0.28, 0, 0], [-0.34, 0, 0], [-0.28, 0, 0]]),
+        pTrack('Hips', idleT, [[0, 0, 0], [0, 0.015, 0], [0, 0, 0]]),
+      ]);
+
+      // 2. WALK (crisp alternating stride, knee bend, counter-arm swing, hip bounce)
+      const walkT = [0, 0.22, 0.44, 0.66, 0.88];
+      const walkClip = makeClip('walk', 0.88, [
+        qTrack('LeftUpLeg', walkT, [[0.52, 0, 0], [0.05, 0, 0], [-0.48, 0, 0], [-0.05, 0, 0], [0.52, 0, 0]]),
+        qTrack('LeftLeg', walkT, [[0.10, 0, 0], [0.58, 0, 0], [0.18, 0, 0], [0.05, 0, 0], [0.10, 0, 0]]),
+        qTrack('RightUpLeg', walkT, [[-0.48, 0, 0], [-0.05, 0, 0], [0.52, 0, 0], [0.05, 0, 0], [-0.48, 0, 0]]),
+        qTrack('RightLeg', walkT, [[0.18, 0, 0], [0.05, 0, 0], [0.10, 0, 0], [0.58, 0, 0], [0.18, 0, 0]]),
+        qTrack('Spine', walkT, [[0.10, 0.08, 0], [0.08, 0, 0], [0.10, -0.08, 0], [0.08, 0, 0], [0.10, 0.08, 0]]),
+        qTrack('LeftArm', walkT, [[-0.42, 0, 0.10], [0, 0, 0.12], [0.40, 0, 0.10], [0, 0, 0.12], [-0.42, 0, 0.10]]),
+        qTrack('LeftForeArm', walkT, [[-0.24, 0, 0], [-0.14, 0, 0], [-0.28, 0, 0], [-0.14, 0, 0], [-0.24, 0, 0]]),
+        qTrack('RightArm', walkT, [[0.34, 0, -0.10], [-0.06, 0, -0.12], [-0.38, 0, -0.10], [-0.06, 0, -0.12], [0.34, 0, -0.10]]),
+        qTrack('RightForeArm', walkT, [[-0.26, 0, 0], [-0.20, 0, 0], [-0.32, 0, 0], [-0.20, 0, 0], [-0.26, 0, 0]]),
+        pTrack('Hips', walkT, [[0, 0, 0], [0, 0.045, 0], [0, 0, 0], [0, 0.045, 0], [0, 0, 0]]),
+      ]);
+
+      // 3. RUN (Shift sprint — forward lean, deeper stride, high knee lift, energetic arm pump)
+      const runT = [0, 0.145, 0.29, 0.435, 0.58];
+      const runClip = makeClip('run', 0.58, [
+        qTrack('LeftUpLeg', runT, [[0.82, 0, 0], [0.10, 0, 0], [-0.76, 0, 0], [-0.10, 0, 0], [0.82, 0, 0]]),
+        qTrack('LeftLeg', runT, [[0.22, 0, 0], [0.95, 0, 0], [0.28, 0, 0], [0.10, 0, 0], [0.22, 0, 0]]),
+        qTrack('RightUpLeg', runT, [[-0.76, 0, 0], [-0.10, 0, 0], [0.82, 0, 0], [0.10, 0, 0], [-0.76, 0, 0]]),
+        qTrack('RightLeg', runT, [[0.28, 0, 0], [0.10, 0, 0], [0.22, 0, 0], [0.95, 0, 0], [0.28, 0, 0]]),
+        qTrack('Spine', runT, [[0.24, 0.14, 0], [0.20, 0, 0], [0.24, -0.14, 0], [0.20, 0, 0], [0.24, 0.14, 0]]),
+        qTrack('Head', runT, [[-0.14, 0, 0], [-0.12, 0, 0], [-0.14, 0, 0], [-0.12, 0, 0], [-0.14, 0, 0]]),
+        qTrack('LeftArm', runT, [[-0.72, 0, 0.14], [0, 0, 0.16], [0.68, 0, 0.14], [0, 0, 0.16], [-0.72, 0, 0.14]]),
+        qTrack('LeftForeArm', runT, [[-0.55, 0, 0], [-0.42, 0, 0], [-0.55, 0, 0], [-0.42, 0, 0], [-0.55, 0, 0]]),
+        qTrack('RightArm', runT, [[0.62, 0, -0.14], [0, 0, -0.16], [-0.68, 0, -0.14], [0, 0, -0.16], [0.62, 0, -0.14]]),
+        qTrack('RightForeArm', runT, [[-0.52, 0, 0], [-0.40, 0, 0], [-0.52, 0, 0], [-0.40, 0, 0], [-0.52, 0, 0]]),
+        pTrack('Hips', runT, [[0, -0.02, 0], [0, 0.08, 0], [0, -0.02, 0], [0, 0.08, 0], [0, -0.02, 0]]),
+      ]);
+
+      // 4. CAST FIRE / SPELL (crisp wizard staff raise & thrust forward)
+      const castT = [0, 0.14, 0.30, 0.48];
+      const castClip = makeClip('cast_fire', 0.48, [
+        qTrack('Spine', castT, [[0.06, -0.14, 0], [-0.06, 0.24, 0], [0.16, 0.28, 0], [0.04, 0, 0]]),
+        qTrack('RightArm', castT, [[-0.35, 0, -0.12], [-1.45, 0.28, -0.32], [-1.18, 0.20, -0.22], [-0.20, 0, -0.12]]),
+        qTrack('RightForeArm', castT, [[-0.30, 0, 0], [-0.72, 0, 0], [-0.18, 0, 0], [-0.26, 0, 0]]),
+        qTrack('LeftArm', castT, [[0.10, 0, 0.18], [-0.68, -0.22, 0.35], [-0.55, -0.15, 0.28], [0.05, 0, 0.14]]),
+        qTrack('LeftForeArm', castT, [[-0.25, 0, 0], [-0.65, 0, 0], [-0.45, 0, 0], [-0.20, 0, 0]]),
+      ]);
+
+      // 5. JUMP (tucked airborne wizard silhouette)
+      const jumpT = [0, 0.30, 0.60];
+      const jumpClip = makeClip('jump', 0.60, [
+        qTrack('LeftUpLeg', jumpT, [[-0.58, 0, 0], [-0.42, 0, 0], [-0.58, 0, 0]]),
+        qTrack('LeftLeg', jumpT, [[0.78, 0, 0], [0.62, 0, 0], [0.78, 0, 0]]),
+        qTrack('RightUpLeg', jumpT, [[0.32, 0, 0], [0.20, 0, 0], [0.32, 0, 0]]),
+        qTrack('RightLeg', jumpT, [[0.62, 0, 0], [0.48, 0, 0], [0.62, 0, 0]]),
+        qTrack('LeftArm', jumpT, [[-0.45, 0, 0.42], [-0.35, 0, 0.35], [-0.45, 0, 0.42]]),
+        qTrack('RightArm', jumpT, [[-0.55, 0, -0.42], [-0.45, 0, -0.35], [-0.55, 0, -0.42]]),
+        qTrack('Spine', jumpT, [[0.12, 0, 0], [0.08, 0, 0], [0.12, 0, 0]]),
+      ]);
+
+      // 6. HIT REACTION (torso recoil backward & stagger)
+      const hitT = [0, 0.12, 0.36];
+      const hitClip = makeClip('hit', 0.36, [
+        qTrack('Spine', hitT, [[0, 0, 0], [-0.36, -0.16, 0.08], [0.04, 0, 0]]),
+        qTrack('Head', hitT, [[0, 0, 0], [-0.26, 0.18, 0], [0, 0, 0]]),
+        qTrack('LeftArm', hitT, [[0.05, 0, 0.14], [-0.38, 0, 0.48], [0.05, 0, 0.14]]),
+        qTrack('RightArm', hitT, [[-0.14, 0, -0.14], [-0.42, 0, -0.48], [-0.14, 0, -0.14]]),
+      ]);
+
+      // 7. DEATH (knee buckle & fall)
+      const deathT = [0, 0.35, 0.75];
+      const deathClip = makeClip('death', 0.75, [
+        qTrack('Spine', deathT, [[0, 0, 0], [0.55, 0.12, 0.15], [1.28, 0.18, 0.22]]),
+        qTrack('LeftUpLeg', deathT, [[0, 0, 0], [-0.55, 0, 0], [-0.95, 0, 0]]),
+        qTrack('RightUpLeg', deathT, [[0, 0, 0], [-0.45, 0, 0], [-0.85, 0, 0]]),
+        qTrack('LeftLeg', deathT, [[0, 0, 0], [0.95, 0, 0], [1.25, 0, 0]]),
+        qTrack('RightLeg', deathT, [[0, 0, 0], [0.85, 0, 0], [1.15, 0, 0]]),
+        qTrack('LeftArm', deathT, [[0, 0, 0.14], [0.35, 0, 0.55], [0.65, 0, 0.78]]),
+        qTrack('RightArm', deathT, [[0, 0, -0.14], [0.35, 0, -0.55], [0.65, 0, -0.78]]),
+        pTrack('Hips', deathT, [[0, 0, 0], [0, -0.28, 0], [0, -0.62, 0]]),
+      ]);
+
+      const built = {
+        idle: idleClip,
+        walk: walkClip,
+        run: runClip,
+        cast_fire: castClip,
+        jump: jumpClip,
+        hit: hitClip,
+        death: deathClip,
+      };
+
+      for (const [k, clip] of Object.entries(built)) {
+        if (!actions[k]) {
+          const act = mixer.clipAction(clip);
+          if (k === 'cast_fire' || k === 'hit' || k === 'death') {
+            act.setLoop(THREE.LoopOnce, 1);
+            act.clampWhenFinished = k === 'death';
+          }
+          actions[k] = act;
+        }
+      }
+
+      player.mixer = mixer;
+      player.animActions = actions;
+      player.activeClipName = 'idle';
+      if (actions.idle) actions.idle.play();
+    }
+
+    function switchKaelenAnim(nextName, fadeSec = 0.16) {
+      if (!player.animActions || !player.animActions[nextName]) return;
+      if (player.activeClipName === nextName && nextName !== 'cast_fire' && nextName !== 'hit') return;
+      const prev = player.animActions[player.activeClipName];
+      const next = player.animActions[nextName];
+      if (prev && prev !== next) {
+        next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+        prev.crossFadeTo(next, fadeSec, false);
+      } else {
+        next.reset().setEffectiveWeight(1).play();
+      }
+      player.activeClipName = nextName;
     }
 
     function animateKaelenRig(dt, horizSpeed, isSprinting) {
@@ -3331,10 +4164,9 @@
       const moveBlend = Math.min(1, horizSpeed / 5.5);
       const runBoost = isSprinting ? 1.32 : 1.0;
       const s = Math.sin(player.gaitPhase);
-      const c = Math.cos(player.gaitPhase);
       const castFactor = Math.max(0, player.castAnimTimer / 0.28);
 
-      // Animate stylized 3D fallback wizard whenever active
+      // Animate stylized 3D fallback wizard ONLY if Tripo GLB is not yet mounted
       if (player.fallbackModel && player.fallbackModel.visible && player.fallbackParts) {
         const fp = player.fallbackParts;
         const a = 1 - Math.exp(-14 * dt);
@@ -3355,59 +4187,41 @@
         fp.staffHead.rotation.y += dt * 2.2;
       }
 
-      const b = player.bones;
-      const r = player.boneRest;
-      if (b && r) {
-        const dampRot = (name, dx, dy, dz, k = 12) => {
-          const bone = b[name];
-          const base = r[name];
-          if (!bone || !base) return;
-          const a = 1 - Math.exp(-k * dt);
-          bone.rotation.x = THREE.MathUtils.lerp(bone.rotation.x, base.x + dx, a);
-          bone.rotation.y = THREE.MathUtils.lerp(bone.rotation.y, base.y + dy, a);
-          bone.rotation.z = THREE.MathUtils.lerp(bone.rotation.z, base.z + dz, a);
-        };
-
-        if (!player.grounded) {
-          dampRot('LeftUpLeg', -0.45, 0, 0, 10);
-          dampRot('LeftLeg', 0.65, 0, 0, 10);
-          dampRot('RightUpLeg', 0.25, 0, 0, 10);
-          dampRot('RightLeg', 0.55, 0, 0, 10);
-          dampRot('LeftArm', -0.35, 0, 0.35, 10);
-          dampRot('RightArm', -0.45, 0, -0.35, 10);
-          dampRot('Spine', 0.10, 0, 0, 10);
-        } else {
-          const legAmp = 0.58 * moveBlend * runBoost;
-          const kneeL = Math.max(0, -c) * 0.65 * moveBlend * runBoost;
-          const kneeR = Math.max(0, c) * 0.65 * moveBlend * runBoost;
-
-          dampRot('LeftUpLeg', s * legAmp, 0, 0, 14);
-          dampRot('LeftLeg', kneeL, 0, 0, 14);
-          dampRot('RightUpLeg', -s * legAmp, 0, 0, 14);
-          dampRot('RightLeg', kneeR, 0, 0, 14);
-
-          const breath = Math.sin(elapsed * 2.1) * 0.035;
-          const lean = (isSprinting ? 0.18 : 0.07) * moveBlend;
-          dampRot('Spine', lean + breath, s * 0.07 * moveBlend, 0, 10);
-          dampRot('Spine1', breath * 0.7, -s * 0.05 * moveBlend, 0, 10);
-          dampRot('Head', -lean * 0.5, Math.sin(elapsed * 0.9) * 0.06 * (1 - moveBlend), 0, 8);
-
-          dampRot('LeftArm', -s * 0.42 * moveBlend * runBoost, 0, 0.08, 12);
-          dampRot('LeftForeArm', -0.18 * moveBlend, 0, 0, 12);
-          dampRot(
-            'RightArm',
-            s * 0.38 * moveBlend * runBoost - castFactor * 1.15,
-            castFactor * 0.2,
-            -0.08 - castFactor * 0.25,
-            18
-          );
-          dampRot('RightForeArm', -0.22 - castFactor * 0.35, 0, 0, 16);
-
-          if (b.Hips && r.Hips) {
-            const bob = Math.abs(Math.sin(player.gaitPhase)) * 0.035 * moveBlend;
-            b.Hips.position.y = THREE.MathUtils.lerp(b.Hips.position.y, r.Hips.py + bob, 1 - Math.exp(-14 * dt));
-          }
+      // Drive Tripo kaelen-rigged.glb via real THREE.AnimationMixer + keyframed AnimationClips (or effect fallback if device can't skin)
+      if (player.mixer && player.animActions) {
+        let desired = 'idle';
+        let fade = 0.18;
+        if (player.hp <= 0) {
+          desired = 'death';
+          fade = 0.12;
+        } else if (player.hurtFlash > 0.12) {
+          desired = 'hit';
+          fade = 0.08;
+        } else if (player.castAnimTimer > 0.04) {
+          desired = 'cast_fire';
+          fade = 0.08;
+        } else if (!player.grounded) {
+          desired = 'jump';
+          fade = 0.12;
+        } else if (moving) {
+          desired = isSprinting ? 'run' : 'walk';
+          fade = 0.14;
         }
+
+        if (desired !== player.activeClipName) {
+          switchKaelenAnim(desired, fade);
+        }
+        if (desired === 'walk' && player.animActions.walk) {
+          player.animActions.walk.timeScale = Math.max(0.75, Math.min(1.45, horizSpeed / 6.2));
+        } else if (desired === 'run' && player.animActions.run) {
+          player.animActions.run.timeScale = Math.max(0.95, Math.min(1.55, horizSpeed / 9.2));
+        }
+        player.mixer.update(dt);
+      } else if (player.model) {
+        // Fallback por efeito se o dispositivo não suportar o esqueleto (mantém o modelo 3D Tripo visível e andando!)
+        playerVisual.position.y = Math.abs(s) * 0.10 * moveBlend;
+        playerVisual.rotation.z = s * 0.06 * moveBlend * runBoost;
+        playerVisual.rotation.x = (isSprinting ? 0.14 : 0.06) * moveBlend;
       }
 
       // Squash & stretch recovery (never collapses to 0)
@@ -3530,12 +4344,13 @@
 
     // ==================== ENEMIES (3 DISTINCT BEHAVIORS · ALWAYS VISIBLE & UPRIGHT) ====================
     const ENEMY_SPAWNS = [
-      { id: 'spirit_1', type: 'spirit', name: 'Espírito da Floresta', x: -16, z: -10, maxHp: 78, speed: 4.3, dmg: 12, scale: 2.75 },
-      { id: 'spirit_2', type: 'spirit', name: 'Espírito da Floresta', x: 14, z: -5, maxHp: 78, speed: 4.5, dmg: 12, scale: 2.75 },
-      { id: 'spirit_3', type: 'spirit', name: 'Espírito da Floresta', x: -24, z: -18, maxHp: 85, speed: 4.6, dmg: 13, scale: 2.85 },
-      { id: 'golem_1', type: 'golem', name: 'Golem de Pedra', x: 8, z: -24, maxHp: 145, speed: 3.0, dmg: 20, scale: 4.55 },
-      { id: 'golem_2', type: 'golem', name: 'Golem de Pedra', x: -12, z: -32, maxHp: 145, speed: 3.1, dmg: 20, scale: 4.55 },
-      { id: 'guardian_1', type: 'guardian', name: 'Guardião da Ravina', x: 0, z: -38, maxHp: 185, speed: 3.4, dmg: 24, scale: 5.35 },
+      // Close-quarters encounters right inside the clearing so BOTH enemies & their Name+HP bars appear squarely inside mobile 390×844!
+      { id: 'spirit_1', type: 'spirit', name: 'Espírito da Floresta', x: 1.4, z: 10.8, maxHp: 78, speed: 4.9, dmg: 14, scale: 2.85 },
+      { id: 'golem_1', type: 'golem', name: 'Golem de Pedra', x: -3.8, z: 7.6, maxHp: 145, speed: 4.2, dmg: 22, scale: 4.65 },
+      { id: 'spirit_2', type: 'spirit', name: 'Espírito da Floresta', x: 11.8, z: -1.5, maxHp: 78, speed: 4.8, dmg: 14, scale: 2.85 },
+      { id: 'spirit_3', type: 'spirit', name: 'Espírito da Floresta', x: -18.0, z: -8.5, maxHp: 85, speed: 4.8, dmg: 14, scale: 2.95 },
+      { id: 'golem_2', type: 'golem', name: 'Golem de Pedra', x: 7.2, z: -19.5, maxHp: 145, speed: 4.1, dmg: 22, scale: 4.65 },
+      { id: 'guardian_1', type: 'guardian', name: 'Guardião da Ravina', x: 0, z: -35.5, maxHp: 185, speed: 4.5, dmg: 26, scale: 5.45 },
     ];
 
     const enemies = [];
@@ -3570,7 +4385,7 @@
           if (ch.isMesh && ch.material) fallbackMats.push(ch.material);
         });
 
-        const shadow = makeContactShadow(sp.type === 'spirit' ? 1.25 : 2.15);
+        const shadow = makeContactShadow(sp.type === 'spirit' ? 1.48 : 2.38);
         shadow.position.y = 0.04;
         group.add(shadow);
 
@@ -3617,14 +4432,14 @@
         vineGroup.visible = false;
         group.add(vineGroup);
 
-        // Diegetic overhead HP bar sprite — ALWAYS visible above living enemies
+        // Diegetic overhead Name + HP bar sprite (Noru-style readable nameplate above every living enemy)
         const hpCanvas = document.createElement('canvas');
-        hpCanvas.width = 160;
-        hpCanvas.height = 24;
+        hpCanvas.width = 256;
+        hpCanvas.height = 60;
         const hpTex = new THREE.CanvasTexture(hpCanvas);
         const hpSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: hpTex, transparent: true, depthTest: false }));
-        hpSprite.scale.set(2.6, 0.40, 1);
-        hpSprite.position.y = sp.type === 'spirit' ? 3.55 : (sp.type === 'guardian' ? 4.85 : 4.15);
+        hpSprite.scale.set(3.55, 0.84, 1);
+        hpSprite.position.y = sp.type === 'spirit' ? 3.55 : (sp.type === 'guardian' ? 5.10 : 4.35);
         hpSprite.visible = true;
         group.add(hpSprite);
 
@@ -3644,10 +4459,11 @@
           hitFlash: 0,
           state: 'patrol', // patrol | chase | windup | recover
           stateTimer: 0,
-          attackCooldown: 1.0 + Math.random() * 1.2,
+          attackCooldown: 0.45 + Math.random() * 0.45,
           orbitDir: Math.random() < 0.5 ? 1 : -1,
           yaw: Math.random() * Math.PI * 2,
           walkPhase: Math.random() * 6.28,
+          moveBlend: 0,
           group,
           visual,
           fallbackModel: fallback,
@@ -3673,19 +4489,50 @@
       const w = enemy.hpCanvas.width;
       const h = enemy.hpCanvas.height;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(10, 16, 13, 0.88)';
-      ctx.fillRect(2, 4, w - 4, h - 8);
+
+      // Enemy Name plate (legible on both desktop and portrait mobile 390×844)
+      ctx.font = '700 18px "Cinzel", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(12, 16, 14, 0.94)';
+      ctx.strokeText(enemy.name, w / 2, 16);
+      ctx.fillStyle = '#fff5da';
+      ctx.fillText(enemy.name, w / 2, 16);
+
+      // HP Bar track
+      const bx = 14;
+      const by = 30;
+      const bw = w - 28;
+      const bh = 22;
+      ctx.fillStyle = 'rgba(10, 15, 13, 0.90)';
+      ctx.fillRect(bx, by, bw, bh);
+
       const ratio = Math.max(0, Math.min(1, enemy.hp / enemy.maxHp));
       const fillCol = enemy.rootedTimer > 0
         ? '#53d17a'
-        : (enemy.type === 'guardian' ? '#c964ff' : '#e8483c');
+        : (enemy.type === 'guardian' ? '#c964ff' : (enemy.type === 'spirit' ? '#38d8c8' : '#e8483c'));
       ctx.fillStyle = fillCol;
-      ctx.fillRect(5, 7, Math.round((w - 10) * ratio), h - 14);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.fillRect(5, 7, Math.round((w - 10) * ratio), 3);
+      ctx.fillRect(bx + 3, by + 3, Math.round((bw - 6) * ratio), bh - 6);
+
+      // Gloss highlight strip
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.fillRect(bx + 3, by + 3, Math.round((bw - 6) * ratio), 4);
+
+      // Gold frame
       ctx.strokeStyle = '#f2cf83';
       ctx.lineWidth = 2;
-      ctx.strokeRect(2, 4, w - 4, h - 8);
+      ctx.strokeRect(bx, by, bw, bh);
+
+      // Crisp HP readout
+      ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+      ctx.strokeStyle = 'rgba(8, 12, 10, 0.9)';
+      ctx.lineWidth = 3;
+      const hpStr = `${Math.max(0, Math.ceil(enemy.hp))} / ${enemy.maxHp}`;
+      ctx.strokeText(hpStr, w / 2, by + bh / 2 + 1);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(hpStr, w / 2, by + bh / 2 + 1);
+
       enemy.hpTex.needsUpdate = true;
       enemy.hpSprite.visible = enemy.alive;
     }
@@ -3706,12 +4553,13 @@
     scene.add(cottageGrimoirePivot);
 
     function addGroundedShadowOval(x, z, rx, rz, rotY = -0.62, opacity = 0.36) {
+      // Subtle ambient-occlusion contact pool beneath large landmarks (real projected long shadows come from sunLight!)
       const m = new THREE.Mesh(
         new THREE.CircleGeometry(1, 24),
         new THREE.MeshBasicMaterial({
           map: shadowTex,
           transparent: true,
-          opacity: isSoftwareGl ? Math.min(0.62, opacity * 1.15) : opacity * 0.45,
+          opacity: opacity * 0.34,
           depthWrite: false,
           polygonOffset: true,
           polygonOffsetFactor: -1,
@@ -3720,12 +4568,10 @@
       );
       m.rotation.x = -Math.PI / 2;
       m.rotation.z = rotY;
-      // Alinhado com a projeção longa do sol baixo de fim de tarde (+X, -Z -> sombra projeta para -X, +Z)
-      const stretch = isSoftwareGl ? 1.55 : 1.05;
-      const sx = x - rx * (isSoftwareGl ? 0.52 : 0.24);
-      const sz = z + rz * (isSoftwareGl ? 0.30 : 0.14);
-      m.position.set(sx, groundHeightAt(sx, sz) + 0.05, sz);
-      m.scale.set(rx * stretch, rz, 1);
+      const sx = x - rx * 0.14;
+      const sz = z + rz * 0.08;
+      m.position.set(sx, groundHeightAt(sx, sz) + 0.04, sz);
+      m.scale.set(rx * 1.05, rz, 1);
       scene.add(m);
       return m;
     }
@@ -3761,8 +4607,8 @@
         if (child.isMesh) {
           // Disable frustum culling on animated/skinned actors so mobile & desktop NEVER cull them out
           child.frustumCulled = !isActor;
-          child.castShadow = !isSoftwareGl && castShadow;
-          child.receiveShadow = !isSoftwareGl;
+          child.castShadow = castShadow;
+          child.receiveShadow = true;
           if (child.material) {
             const rawMats = Array.isArray(child.material) ? child.material : [child.material];
             const processed = rawMats.map((srcMat) => {
@@ -3845,42 +4691,69 @@
       }
     }
 
+    const loadedGLBClips = {};
+
     function attachLoadedEnemyModels() {
       for (const e of enemies) {
         if (e.hasGLB) continue;
-        const src = e.type === 'spirit' ? loadedGLBs.sylphieIso : loadedGLBs.golem;
+        // Espírito da Floresta usa EXCLUSIVAMENTE o arquivo local modelos/rigados/espirito-floresta-rigged.glb;
+        // Golem de Pedra e Guardião da Ravina são o MESMO personagem (06-golem-pedra.glb)!
+        const srcKey = e.type === 'spirit' ? 'espiritoFloresta' : 'golem';
+        const src = loadedGLBs[srcKey];
         if (!src || !hasValidRenderableGeometry(src)) continue;
 
-        const clone = src.clone(true);
+        const rig = inspectActorRig(src);
+        const embeddedClips = loadedGLBClips[srcKey] || [];
+        const clone = rig.boneCount > 0 ? SkeletonUtils.clone(src) : src.clone(true);
         clone.scale.setScalar(e.scale);
         const glbMaterials = [];
+        const useSkeleton = rig.boneCount > 0 && rig.canUseSkeletonOnDevice;
 
-        // Custom branch-swing vertex shader for Golem de Pedra (mobile-safe cache key & GLSL)
-        const swingUniforms = { uBranchSwing: { value: 0 }, uTime: { value: 0 } };
-        if (e.type !== 'spirit') {
-          e.shaderUniforms = swingUniforms;
-        }
+        // Multi-state vertex animation uniforms for unrigged or effect-animated Tripo GLBs
+        const animUniforms = {
+          uBranchSwing: { value: 0 },
+          uWalkPhase: { value: 0 },
+          uMoveBlend: { value: 0 },
+          uTime: { value: 0 },
+          uHitRecoil: { value: 0 },
+          uDeathBlend: { value: 0 },
+          uAttackSurge: { value: 0 },
+        };
+        e.shaderUniforms = useSkeleton ? null : animUniforms;
+        e.skeletonSys = useSkeleton ? buildActorSkeletonSystem(clone, embeddedClips) : null;
 
         clone.traverse((ch) => {
           if (ch.isMesh && ch.material) {
             ch.frustumCulled = false;
             ch.material = ch.material.clone();
-            ch.castShadow = !isSoftwareGl;
-            ch.receiveShadow = !isSoftwareGl;
-            if (e.type === 'guardian') {
-              ch.material.color.multiplyScalar(0.92);
-              ch.material.emissive = new THREE.Color(0x3a1858);
-              ch.material.emissiveIntensity = 0.50;
-            }
-            if (e.type !== 'spirit') {
-              ch.material.customProgramCacheKey = () => 'golem-branch-swing-v1';
+            ch.castShadow = true;
+            ch.receiveShadow = true;
+            // Guardião da Ravina É o mesmo personagem que o Golem — sem alterar a cor do modelo!
+            if (!useSkeleton && e.type !== 'spirit') {
+              ch.material.customProgramCacheKey = () => 'golem-anim-v2';
               ch.material.onBeforeCompile = (shader) => {
-                shader.uniforms.uBranchSwing = swingUniforms.uBranchSwing;
-                shader.vertexShader = 'uniform float uBranchSwing;\n' + shader.vertexShader;
+                shader.uniforms.uBranchSwing = animUniforms.uBranchSwing;
+                shader.uniforms.uWalkPhase = animUniforms.uWalkPhase;
+                shader.uniforms.uMoveBlend = animUniforms.uMoveBlend;
+                shader.uniforms.uTime = animUniforms.uTime;
+                shader.uniforms.uHitRecoil = animUniforms.uHitRecoil;
+                shader.uniforms.uDeathBlend = animUniforms.uDeathBlend;
+                shader.vertexShader =
+                  'uniform float uBranchSwing;\nuniform float uWalkPhase;\nuniform float uMoveBlend;\nuniform float uTime;\nuniform float uHitRecoil;\nuniform float uDeathBlend;\n' +
+                  shader.vertexShader;
                 shader.vertexShader = shader.vertexShader.replace(
                   '#include <begin_vertex>',
                   `#include <begin_vertex>
-                  float branchWeight = smoothstep(0.10, 0.25, transformed.x);
+                  float upperH = smoothstep(0.08, 0.55, transformed.y);
+                  transformed.y += sin(uTime * 2.4) * 0.016 * upperH;
+
+                  float lowerLeg = 1.0 - smoothstep(0.05, 0.34, transformed.y);
+                  float legSide = transformed.x >= 0.0 ? 1.0 : -1.0;
+                  transformed.z += sin(uWalkPhase) * legSide * 0.085 * lowerLeg * uMoveBlend;
+                  transformed.y += max(0.0, sin(uWalkPhase * legSide)) * 0.032 * lowerLeg * uMoveBlend;
+                  transformed.x += sin(uWalkPhase) * 0.025 * upperH * uMoveBlend;
+
+                  float branchWeight = smoothstep(0.09, 0.24, transformed.x);
                   if (branchWeight > 0.001) {
                     vec3 pivot = vec3(0.15, 0.42, 0.08);
                     vec3 rel = transformed - pivot;
@@ -3892,7 +4765,37 @@
                     float sn2 = sin(ang * 0.35);
                     rel.xz = mat2(cs2, -sn2, sn2, cs2) * rel.xz;
                     transformed = pivot + rel;
-                  }`
+                  }
+
+                  transformed.z -= uHitRecoil * 0.14 * upperH;
+                  transformed.x += sin(uTime * 42.0) * uHitRecoil * 0.025 * upperH;
+                  transformed.y *= (1.0 - uDeathBlend * 0.55);`
+                );
+              };
+            } else if (!useSkeleton && e.type === 'spirit') {
+              ch.material.customProgramCacheKey = () => 'spirit-anim-v2';
+              ch.material.onBeforeCompile = (shader) => {
+                shader.uniforms.uTime = animUniforms.uTime;
+                shader.uniforms.uWalkPhase = animUniforms.uWalkPhase;
+                shader.uniforms.uMoveBlend = animUniforms.uMoveBlend;
+                shader.uniforms.uAttackSurge = animUniforms.uAttackSurge;
+                shader.uniforms.uHitRecoil = animUniforms.uHitRecoil;
+                shader.uniforms.uDeathBlend = animUniforms.uDeathBlend;
+                shader.vertexShader =
+                  'uniform float uTime;\nuniform float uWalkPhase;\nuniform float uMoveBlend;\nuniform float uAttackSurge;\nuniform float uHitRecoil;\nuniform float uDeathBlend;\n' +
+                  shader.vertexShader;
+                shader.vertexShader = shader.vertexShader.replace(
+                  '#include <begin_vertex>',
+                  `#include <begin_vertex>
+                  float lowerS = 1.0 - smoothstep(0.05, 0.36, transformed.y);
+                  float sideS = transformed.x >= 0.0 ? 1.0 : -1.0;
+                  transformed.z += sin(uWalkPhase) * sideS * 0.07 * lowerS * uMoveBlend;
+                  float wingMask = smoothstep(0.08, 0.26, abs(transformed.x));
+                  transformed.z += sin(uTime * 9.5 + transformed.y * 5.0) * 0.055 * wingMask;
+                  transformed.y += sin(uTime * 3.1) * 0.018;
+                  float upperS = smoothstep(0.10, 0.60, transformed.y);
+                  transformed.z += uAttackSurge * 0.12 * upperS - uHitRecoil * 0.14 * upperS;
+                  transformed.y *= (1.0 - uDeathBlend * 0.50);`
                 );
               };
             }
@@ -3901,11 +4804,25 @@
         });
 
         if (glbMaterials.length > 0) {
-          // Swap stylized fallback for validated GLB cleanly — NEVER empty!
-          if (e.fallbackModel) e.fallbackModel.visible = false;
+          // Remove completamente o boneco placeholder de código da cena assim que o GLB carregar!
+          if (e.fallbackModel) {
+            e.visual.remove(e.fallbackModel);
+            e.fallbackModel = null;
+            e.fallbackParts = null;
+          }
           e.visual.add(clone);
           e.materials = glbMaterials;
           e.hasGLB = true;
+
+          const statusKey = e.type === 'spirit' ? 'espiritoFloresta' : (e.type === 'guardian' ? 'guardiao' : 'golem');
+          actorRigStatus[statusKey] = {
+            loaded: true,
+            modelVisible: 'glb',
+            animMode: useSkeleton ? 'skeleton' : 'effect',
+            boneCount: rig.boneCount,
+            embeddedClips: embeddedClips.length,
+            deviceSkeletonFallback: rig.boneCount > 0 && !rig.canUseSkeletonOnDevice,
+          };
         }
       }
     }
@@ -3914,22 +4831,40 @@
       const model = gltf.scene;
       prepLoadedScene(model, true, key);
       loadedGLBs[key] = model;
+      loadedGLBClips[key] = gltf.animations || [];
 
       if (key === 'kaelen') {
-        if (hasValidRenderableGeometry(model) && canRenderSkinnedGLB(model)) {
-          model.scale.setScalar(2.25);
-          // Kaelen's native GLB forward axis is already +Z, aligned with playerRoot yaw
+        if (hasValidRenderableGeometry(model)) {
+          const rig = inspectActorRig(model);
+          model.scale.setScalar(2.45);
           model.rotation.y = 0;
           model.traverse((ch) => {
-            if (ch.isMesh) ch.frustumCulled = false;
+            if (ch.isMesh) {
+              ch.frustumCulled = false;
+              ch.castShadow = true;
+              ch.receiveShadow = true;
+            }
           });
+          // Remove completamente o boneco de código da cena assim que kaelen-rigged.glb carregar!
+          if (player.fallbackModel) {
+            playerVisual.remove(player.fallbackModel);
+            player.fallbackModel = null;
+            player.fallbackParts = null;
+          }
           playerVisual.add(model);
           player.model = model;
-          bindKaelenRig(model);
-          if (player.fallbackModel) player.fallbackModel.visible = false;
-        } else {
-          // Keep stylized 3D wizard fallback visible if device cannot safely skin 45-bone GLB
-          if (player.fallbackModel) player.fallbackModel.visible = true;
+          const useSkeleton = rig.boneCount > 0 && rig.canUseSkeletonOnDevice;
+          if (useSkeleton) {
+            bindKaelenRig(model, gltf.animations || []);
+          }
+          actorRigStatus.kaelen = {
+            loaded: true,
+            modelVisible: 'glb',
+            animMode: useSkeleton ? 'skeleton' : 'effect',
+            boneCount: rig.boneCount,
+            embeddedClips: (gltf.animations || []).length,
+            deviceSkeletonFallback: rig.boneCount > 0 && !rig.canUseSkeletonOnDevice,
+          };
         }
       } else if (key === 'cabana') {
         model.scale.setScalar(11.5);
@@ -3947,8 +4882,8 @@
         });
         if (treeMesh) {
           const inst = new THREE.InstancedMesh(treeMesh.geometry, treeMesh.material, TREE_GROVES.length);
-          inst.castShadow = !isSoftwareGl;
-          inst.receiveShadow = !isSoftwareGl;
+          inst.castShadow = true;
+          inst.receiveShadow = true;
           const dummy = new THREE.Object3D();
           const tint = new THREE.Color();
           TREE_GROVES.forEach((g, idx) => {
@@ -4014,8 +4949,8 @@
         });
         if (stakeMesh) {
           const inst = new THREE.InstancedMesh(stakeMesh.geometry, stakeMesh.material, STAKE_SPOTS.length);
-          inst.castShadow = !isSoftwareGl;
-          inst.receiveShadow = !isSoftwareGl;
+          inst.castShadow = true;
+          inst.receiveShadow = true;
           const dummy = new THREE.Object3D();
           STAKE_SPOTS.forEach((st, idx) => {
             dummy.position.set(st.x, groundHeightAt(st.x, st.z) - 0.10, st.z);
@@ -4048,21 +4983,105 @@
         addGroundedShadowOval(portalPos.x, portalPos.z, 6.2, 4.2, -0.58, 0.38);
       } else if (key === 'cogumelo' || key === 'cristal') {
         attachLoadedPickupModels();
-      } else if (key === 'sylphieIso' || key === 'golem') {
+      } else if (key === 'sylphieIso') {
+        mountSylphieGLB(model, gltf.animations || []);
+      } else if (key === 'golem' || key === 'espiritoFloresta') {
         attachLoadedEnemyModels();
+      } else if (SCENE_PROP_MODELS[key]) {
+        mountScenePropModel(key, model);
+      }
+    }
+
+    // ==================== FUNÇÃO ÚNICA DE MONTAGEM DOS 8 ADEREÇOS TRIPO ====================
+    function mountScenePropModel(key, model) {
+      const def = SCENE_PROP_MODELS[key];
+      if (!def || !hasValidRenderableGeometry(model)) return;
+      loadedSceneProps[key] = true;
+
+      // Garante sombras reais e clareamento suave de fim de tarde para cada prop Tripo
+      model.traverse((ch) => {
+        if (ch.isMesh) {
+          ch.castShadow = key !== 'vitoriasRegias';
+          ch.receiveShadow = true;
+          if (ch.material && ch.material.color) {
+            ch.material.color.multiplyScalar(1.12);
+          }
+        }
+      });
+
+      if (key === 'barco' || key === 'pier' || key === 'banco' || key === 'fogueira' || key === 'bau') {
+        const anchor = scenePropAnchors[key];
+        if (!anchor) return;
+        const prop = model.clone(true);
+        prop.scale.setScalar(def.scale);
+        prop.position.y = def.yOffset;
+        anchor.add(prop);
+        return;
+      }
+
+      if (key === 'tocha') {
+        for (const anchor of scenePropAnchors.tochas) {
+          const prop = model.clone(true);
+          prop.scale.setScalar(def.scale);
+          prop.position.y = def.yOffset;
+          anchor.add(prop);
+        }
+        return;
+      }
+
+      if (key === 'vitoriasRegias') {
+        for (const anchor of scenePropAnchors.vitoriasRegias) {
+          const prop = model.clone(true);
+          const mul = anchor.userData.scaleMul || 1.0;
+          prop.scale.setScalar(def.scale * mul);
+          prop.position.y = def.yOffset;
+          anchor.add(prop);
+        }
+        return;
+      }
+
+      if (key === 'pedrasMusgo') {
+        let rockMesh = null;
+        model.traverse((ch) => {
+          if (ch.isMesh && !rockMesh) rockMesh = ch;
+        });
+        if (rockMesh && scenePropAnchors.pedrasMusgo.length > 0) {
+          const spots = scenePropAnchors.pedrasMusgo;
+          const inst = new THREE.InstancedMesh(rockMesh.geometry, rockMesh.material, spots.length);
+          inst.castShadow = true;
+          inst.receiveShadow = true;
+          const dummy = new THREE.Object3D();
+          const tint = new THREE.Color();
+          spots.forEach((rk, idx) => {
+            dummy.position.set(rk.x, rk.y + def.yOffset, rk.z);
+            dummy.rotation.set(0, rk.rot, 0);
+            const sc = def.scale * rk.s;
+            dummy.scale.set(sc, sc * (0.85 + (idx % 3) * 0.12), sc);
+            dummy.updateMatrix();
+            inst.setMatrixAt(idx, dummy.matrix);
+            const v = 0.90 + (idx % 4) * 0.05;
+            tint.setRGB(v, v * 1.03, v * 0.96);
+            inst.setColorAt(idx, tint);
+          });
+          inst.instanceMatrix.needsUpdate = true;
+          if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+          inst.computeBoundingSphere();
+          scene.add(inst);
+        }
       }
     }
 
     const assetStatusEl = document.getElementById('asset-status');
     function loadAllGLBsInBackground() {
-      // Priority queue: load Kaelen & Enemies FIRST so mobile bandwidth is never choked by background scenery!
+      // Priority queue: Tripo Kaelen, Golem/Guardião, Sylphie, Espírito da Floresta (local) + 8 props + cenário!
       const priorityOrder = [
-        'kaelen', 'sylphieIso', 'golem', 'cabana',
-        'torre', 'ruinas', 'jaula', 'barraca', 'estacas',
+        'kaelen', 'golem', 'sylphieIso', 'espiritoFloresta',
+        'fogueira', 'bau', 'banco', 'tocha', 'pier', 'barco', 'vitoriasRegias', 'pedrasMusgo',
+        'cabana', 'barraca', 'torre', 'ruinas', 'jaula', 'estacas',
         'grimorio', 'portal', 'cogumelo', 'cristal', 'casa', 'sylphieDiorama', 'arvore',
       ];
       const queue = priorityOrder.filter((k) => GLB_URLS[k]).map((k) => [k, GLB_URLS[k]]);
-      const MAX_CONCURRENT = 4;
+      const MAX_CONCURRENT = 6;
       let cursor = 0;
 
       const updateStatus = () => {
@@ -4130,6 +5149,7 @@
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
+      camera.fov = camera.aspect < 0.85 ? 44 : 35;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
@@ -4753,10 +5773,10 @@
       closeDialogue();
       keys.clear();
 
-      // Reset player at open forest trail outside Cabana facing North (-Z)
+      // Reset player at sunlit forest clearing trail (outside Cabana safe zone) facing North (-Z) toward enemies & Portal
       player.x = 0;
-      player.z = 22;
-      player.y = groundHeightAt(0, 22);
+      player.z = 17.5;
+      player.y = groundHeightAt(0, 17.5);
       player.vx = 0;
       player.vy = 0;
       player.vz = 0;
@@ -4768,17 +5788,23 @@
       player.cooldowns = { fogo: 0, luz: 0, cura: 0, cipo: 0 };
       player.invulnTimer = 0.5;
       player.hurtFlash = 0;
+      if (player.animActions && player.animActions.idle) {
+        switchKaelenAnim('idle', 0.1);
+      }
       playerRoot.position.set(player.x, player.y, player.z);
       playerRoot.rotation.y = player.yaw;
       alignGroupToTerrain(playerFootRing, player.x, player.z, 0.13);
 
       camYaw = ISO_CAM_YAW;
-      const startIsoZoom = camera.aspect < 0.85 ? 0.82 : 1.0;
+      camera.fov = camera.aspect < 0.85 ? 44 : 35;
+      camera.updateProjectionMatrix();
+      // Câmera MAIS AFASTADA estilo Noru: enquadramento aberto, personagem pequeno mas nítido, zero close!
+      const startIsoZoom = camera.aspect < 0.85 ? 1.06 : 1.04;
       _camCurrentLook.set(player.x, player.y + 1.0, player.z);
       camera.position.set(
-        player.x + 16.5 * startIsoZoom,
-        player.y + 23.0 * startIsoZoom,
-        player.z + 16.5 * startIsoZoom
+        player.x + 24.5 * startIsoZoom,
+        player.y + 32.5 * startIsoZoom,
+        player.z + 24.5 * startIsoZoom
       );
       camera.lookAt(_camCurrentLook);
       runTime = 0;
@@ -5161,8 +6187,12 @@
           if (e.koTimer > 0) {
             e.koTimer -= dt;
             const t = Math.max(0, e.koTimer / 0.55);
-            e.visual.scale.setScalar(t);
-            e.visual.rotation.x = (1 - t) * 1.1;
+            e.visual.scale.setScalar(Math.max(0.05, t));
+            e.visual.rotation.x = (1 - t) * 1.15;
+            if (e.shaderUniforms) {
+              e.shaderUniforms.uDeathBlend.value = 1 - t;
+              e.shaderUniforms.uTime.value = elapsed;
+            }
             if (e.koTimer <= 0) e.group.visible = false;
           }
           continue;
@@ -5172,8 +6202,8 @@
         if (e.hitFlash > 0) {
           e.hitFlash = Math.max(0, e.hitFlash - dt);
           e.materials.forEach((m) => {
-            m.emissive.setHex(e.hitFlash > 0 ? 0xffffff : (e.type === 'guardian' ? 0x28123a : 0x000000));
-            m.emissiveIntensity = e.hitFlash > 0 ? 0.95 : (e.type === 'guardian' ? 0.45 : 0);
+            m.emissive.setHex(e.hitFlash > 0 ? 0xffffff : (e.type === 'guardian' ? 0x3a1858 : (e.type === 'spirit' ? 0x1c3a3a : 0x1a1e2a)));
+            m.emissiveIntensity = e.hitFlash > 0 ? 0.95 : (e.type === 'guardian' ? 0.45 : 0.22);
           });
         }
 
@@ -5212,53 +6242,56 @@
         const dzP = player.z - e.z;
         const distP = Math.hypot(dxP, dzP);
         const playerInCabana = detectWorldZone(player.x, player.z) === 'cabana';
-        const aggroDist = e.type === 'guardian' ? 24 : 20;
+        const aggroDist = e.type === 'guardian' ? 30 : 28;
 
         let branchAngleTarget = 0;
+        let isMovingEnemy = false;
+        let spiritSurge = 0;
 
         if (e.stunTimer > 0) {
           e.teleRing.material.opacity = 0;
         } else if (e.state === 'windup') {
           e.stateTimer -= dt;
           e.yaw = Math.atan2(dxP, dzP);
-          const windTotal = e.type === 'spirit' ? 0.5 : 0.65;
+          const windTotal = e.type === 'spirit' ? 0.42 : 0.52;
           const ratio = 1 - Math.max(0, e.stateTimer / windTotal);
-          e.teleRing.material.opacity = 0.25 + ratio * 0.65;
-          e.teleRing.scale.setScalar(0.55 + ratio * 0.55);
+          e.teleRing.material.opacity = 0.28 + ratio * 0.65;
+          e.teleRing.scale.setScalar(0.55 + ratio * 0.58);
 
           if (e.type !== 'spirit') {
             // Rear the Golem's stone branch high back during windup!
-            branchAngleTarget = 0.95;
-            e.visual.rotation.x = -0.18 * ratio;
+            branchAngleTarget = 1.05;
+            e.visual.rotation.x = -0.20 * ratio;
           } else {
+            spiritSurge = 0.9 * ratio;
             e.visual.position.y = 0.65 + Math.sin(elapsed * 18) * 0.1;
           }
 
           if (e.stateTimer <= 0) {
             e.teleRing.material.opacity = 0;
             e.state = 'recover';
-            e.stateTimer = 0.55;
-            e.attackCooldown = e.type === 'spirit' ? 2.4 : 2.1;
+            e.stateTimer = 0.48;
+            e.attackCooldown = e.type === 'spirit' ? 1.55 : 1.55;
 
             if (e.type === 'spirit') {
-              // Fire spirit orb toward Kaelen
+              // Fire fast spirit orb toward Kaelen right inside the gameplay frame
               const d = Math.max(0.01, distP);
               const bolt = new THREE.Sprite(
                 new THREE.SpriteMaterial({ map: spiritBoltTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
               );
-              bolt.scale.setScalar(1.25);
+              bolt.scale.setScalar(1.35);
               bolt.position.set(e.x, e.y + 1.6, e.z);
               scene.add(bolt);
               enemyProjectiles.push({
                 mesh: bolt, x: e.x, y: e.y + 1.6, z: e.z,
-                vx: (dxP / d) * 14.5, vz: (dzP / d) * 14.5, dmg: e.dmg, life: 2.2,
+                vx: (dxP / d) * 17.5, vz: (dzP / d) * 17.5, dmg: e.dmg, life: 2.0,
               });
             } else {
               // Golem overhead branch SLAM!
-              branchAngleTarget = -1.25;
+              branchAngleTarget = -1.32;
               spawnParticles(e.x + Math.sin(e.yaw) * 1.8, e.y + 0.4, e.z + Math.cos(e.yaw) * 1.8, 0xff9d4a, 20, 5.8, 2.2);
-              cameraTrauma = Math.min(1, cameraTrauma + (distP < 9 ? 0.32 : 0.1));
-              if (distP < (e.type === 'guardian' ? 4.6 : 3.9)) {
+              cameraTrauma = Math.min(1, cameraTrauma + (distP < 10 ? 0.34 : 0.12));
+              if (distP < (e.type === 'guardian' ? 5.1 : 4.5)) {
                 damagePlayer(e.dmg, dxP, dzP);
               }
             }
@@ -5266,8 +6299,10 @@
         } else if (e.state === 'recover') {
           e.stateTimer -= dt;
           if (e.type !== 'spirit') {
-            branchAngleTarget = -0.9 * (e.stateTimer / 0.55);
-            e.visual.rotation.x = 0.22 * (e.stateTimer / 0.55);
+            branchAngleTarget = -0.95 * (e.stateTimer / 0.48);
+            e.visual.rotation.x = 0.24 * (e.stateTimer / 0.48);
+          } else {
+            spiritSurge = 0.4 * (e.stateTimer / 0.48);
           }
           if (e.stateTimer <= 0) e.state = 'chase';
         } else {
@@ -5279,33 +6314,35 @@
             e.yaw = Math.atan2(dxP, dzP);
 
             if (e.type === 'spirit') {
-              // Policy 1: Kiter / Orbiter — hovers & circles at ~9m while firing bolts
+              // Policy 1: Close-range Agile Orbiter — closes to ~5.4m so it's ALWAYS inside mobile viewport!
               if (e.rootedTimer <= 0) {
-                const desiredDist = 9.5;
-                const radial = distP > desiredDist + 1.5 ? 1 : (distP < desiredDist - 2 ? -0.7 : 0);
+                const desiredDist = 5.4;
+                const radial = distP > desiredDist + 1.1 ? 1.0 : (distP < desiredDist - 1.6 ? -0.6 : 0);
                 const nx = dxP / Math.max(0.01, distP);
                 const nz = dzP / Math.max(0.01, distP);
                 const tx = -nz * e.orbitDir;
                 const tz = nx * e.orbitDir;
-                e.x += (nx * radial + tx * 0.72) * e.speed * dt;
-                e.z += (nz * radial + tz * 0.72) * e.speed * dt;
+                e.x += (nx * radial + tx * 0.62) * e.speed * dt;
+                e.z += (nz * radial + tz * 0.62) * e.speed * dt;
+                isMovingEnemy = true;
               }
-              if (distP < 17 && e.attackCooldown <= 0 && activeAttackers < 2) {
+              if (distP < 14.5 && e.attackCooldown <= 0 && activeAttackers < 2) {
                 e.state = 'windup';
-                e.stateTimer = 0.5;
+                e.stateTimer = 0.42;
                 activeAttackers++;
               }
             } else {
-              // Policy 2 & 3: Heavy Golem Chaser / Guardian Charger + Branch Swing
-              const atkRange = e.type === 'guardian' ? 4.1 : 3.4;
-              if (e.rootedTimer <= 0 && distP > atkRange * 0.82) {
-                const chargeBoost = (e.type === 'guardian' && distP > 8 && distP < 16) ? 1.38 : 1.0;
+              // Policy 2 & 3: Aggressive Golem Chaser / Guardian Charger + Heavy Branch Slam
+              const atkRange = e.type === 'guardian' ? 4.5 : 4.0;
+              if (e.rootedTimer <= 0 && distP > atkRange * 0.78) {
+                const chargeBoost = (e.type === 'guardian' && distP > 7 && distP < 18) ? 1.38 : 1.0;
                 const spd = e.speed * chargeBoost;
                 e.x += (dxP / distP) * spd * dt;
                 e.z += (dzP / distP) * spd * dt;
-                e.walkPhase += spd * dt * 1.65;
-                branchAngleTarget = Math.sin(e.walkPhase) * 0.42;
-                e.visual.rotation.z = Math.sin(e.walkPhase) * 0.08;
+                e.walkPhase += spd * dt * 1.75;
+                branchAngleTarget = Math.sin(e.walkPhase) * 0.46;
+                e.visual.rotation.z = Math.sin(e.walkPhase) * 0.09;
+                isMovingEnemy = true;
               } else {
                 e.walkPhase += dt * 1.8;
                 branchAngleTarget = Math.sin(e.walkPhase) * 0.14;
@@ -5313,7 +6350,7 @@
               }
               if (distP <= atkRange && e.attackCooldown <= 0 && activeAttackers < 2) {
                 e.state = 'windup';
-                e.stateTimer = 0.65;
+                e.stateTimer = 0.52;
                 activeAttackers++;
               }
             }
@@ -5328,17 +6365,18 @@
               e.yaw = Math.atan2(hx, hz);
               e.walkPhase += dt * 2.5;
               branchAngleTarget = Math.sin(e.walkPhase) * 0.22;
+              isMovingEnemy = true;
             }
           }
         }
 
-        // Prevent enemies from entering Cabana safe zone
-        const distCab = Math.hypot(e.x - 0, e.z - 31);
-        if (distCab < 16.5) {
+        // Prevent enemies from entering Cabana safe zone (tightened to < 10.2m around Cabana at (0, 35.5))
+        const distCab = Math.hypot(e.x - 0, e.z - 35.5);
+        if (distCab < 10.2) {
           const pushX = e.x / Math.max(0.01, distCab);
-          const pushZ = (e.z - 31) / Math.max(0.01, distCab);
-          e.x = pushX * 16.5;
-          e.z = 31 + pushZ * 16.5;
+          const pushZ = (e.z - 35.5) / Math.max(0.01, distCab);
+          e.x = pushX * 10.2;
+          e.z = 35.5 + pushZ * 10.2;
         }
 
         // Guarantee living enemies are ALWAYS visible, upright & full-scale
@@ -5350,9 +6388,42 @@
         e.y = groundHeightAt(e.x, e.z);
         e.group.position.set(e.x, e.y, e.z);
         e.visual.rotation.y = e.yaw;
+        e.moveBlend = THREE.MathUtils.lerp(e.moveBlend || 0, isMovingEnemy ? 1 : 0, 1 - Math.exp(-10 * dt));
+
+        // Drive skeletal animation mixer (if rigged) OR multi-state shader uniforms on Tripo GLBs
+        if (e.skeletonSys) {
+          const sys = e.skeletonSys;
+          const want = e.state === 'windup' ? 'attack' : (isMovingEnemy ? 'walk' : 'idle');
+          if (sys.active !== want && sys.actions[want]) {
+            const prev = sys.actions[sys.active];
+            const next = sys.actions[want];
+            next.reset().play();
+            if (prev && prev !== next) prev.crossFadeTo(next, 0.16, false);
+            sys.active = want;
+          }
+          sys.mixer.update(dt);
+        } else if (e.shaderUniforms) {
+          e.shaderUniforms.uTime.value = elapsed;
+          e.shaderUniforms.uWalkPhase.value = e.walkPhase;
+          e.shaderUniforms.uMoveBlend.value = e.moveBlend;
+          e.shaderUniforms.uHitRecoil.value = Math.min(1, e.hitFlash * 5.0);
+          e.shaderUniforms.uDeathBlend.value = 0;
+          e.shaderUniforms.uAttackSurge.value = THREE.MathUtils.lerp(
+            e.shaderUniforms.uAttackSurge.value,
+            spiritSurge,
+            1 - Math.exp(-12 * dt)
+          );
+          if (e.type !== 'spirit') {
+            e.shaderUniforms.uBranchSwing.value = THREE.MathUtils.lerp(
+              e.shaderUniforms.uBranchSwing.value,
+              branchAngleTarget,
+              1 - Math.exp(-12 * dt)
+            );
+          }
+        }
 
         if (e.type === 'spirit') {
-          e.visual.position.y = 0.55 + Math.sin(elapsed * 2.8 + e.walkPhase) * 0.25;
+          e.visual.position.y = 0.52 + Math.sin(elapsed * 2.8 + e.walkPhase) * 0.25;
           if (!e.hasGLB && e.fallbackParts) {
             const flap = Math.sin(elapsed * 11 + e.walkPhase) * 0.42;
             e.fallbackParts.leftWing.rotation.y = flap;
@@ -5360,13 +6431,6 @@
             e.fallbackParts.haloRing.rotation.z = elapsed * 1.8;
           }
         } else {
-          if (e.shaderUniforms) {
-            e.shaderUniforms.uBranchSwing.value = THREE.MathUtils.lerp(
-              e.shaderUniforms.uBranchSwing.value,
-              branchAngleTarget,
-              1 - Math.exp(-12 * dt)
-            );
-          }
           if (!e.hasGLB && e.fallbackParts) {
             const a = 1 - Math.exp(-12 * dt);
             e.fallbackParts.rightArmPivot.rotation.x = THREE.MathUtils.lerp(
@@ -5379,7 +6443,7 @@
               branchAngleTarget * 0.45,
               a
             );
-            const stomp = Math.sin(e.walkPhase) * 0.24;
+            const stomp = Math.sin(e.walkPhase) * 0.24 * e.moveBlend;
             e.fallbackParts.leftLeg.rotation.x = stomp;
             e.fallbackParts.rightLeg.rotation.x = -stomp;
           }
@@ -5431,6 +6495,15 @@
         }
       }
 
+      if (!promptLabel && Math.hypot(player.x - sylphieActor.x, player.z - sylphieActor.z) < 4.4) {
+        promptLabel = 'Falar com Sylphie';
+        currentInteractAction = () => openDialogue(
+          'Sylphie, Guardiã de Myrwood',
+          'Kaelen! A Geada Cinzenta despertou os Golens de Pedra e os Espíritos da Floresta. Reúna as 3 Páginas do Grimório e 6 ingredientes mágicos ao redor da clareira para reacender o Portal ao norte!',
+          ART_URLS.sylphie
+        );
+      }
+
       if (!promptLabel && Math.hypot(player.x - 4.6, player.z - 29.2) < 3.6) {
         promptLabel = 'Ler Grimório de Mirella';
         currentInteractAction = () => toggleGrimoire(true);
@@ -5473,27 +6546,25 @@
 
     function updateCamera(dt) {
       if (gameState === 'title') {
-        // Vista cênica de fim de tarde estilo Noru: enquadra colinas suaves, céu azul-dourado, caminho afundado, grama densa, Cabana, Kaelen, Torre, Ruínas e Portal
-        const a = elapsed * 0.12;
+        // Vista cênica aberta estilo Noru: enquadra Kaelen, Sylphie, Golem, lagoa animada, acampamento, ruínas, Portal e horizonte em camadas
+        const a = elapsed * 0.10;
         camera.position.set(
-          23.5 + Math.sin(a) * 2.0,
-          16.5 + Math.sin(a * 0.8) * 0.4,
-          44.5 + Math.cos(a) * 1.6
+          26.0 + Math.sin(a) * 2.0,
+          21.5 + Math.sin(a * 0.8) * 0.4,
+          45.5 + Math.cos(a) * 1.8
         );
-        camera.lookAt(-2.5, 3.6, -7.0);
-        if (!isSoftwareGl) {
-          sunLight.position.set(SUN_OFFSET.x, SUN_OFFSET.y, SUN_OFFSET.z - 4);
-          sunLight.target.position.set(0, 0, -4);
-        }
+        camera.lookAt(-2.0, 2.4, 4.5);
+        sunLight.position.set(SUN_OFFSET.x, SUN_OFFSET.y, SUN_OFFSET.z - 4);
+        sunLight.target.position.set(0, 0, -4);
         return;
       }
 
-      // NÍVEL 5 — Câmera isométrica fixa ~45°, jogador sempre no centro, sem giro livre
-      const isoZoom = camera.aspect < 0.85 ? 0.82 : 1.0;
+      // Câmera isométrica MAIS AFASTADA (~43°), enquadramento aberto estilo Noru: personagem pequeno mas nítido, nada de close!
+      const isoZoom = camera.aspect < 0.85 ? 1.06 : 1.04;
       _camDesired.set(
-        player.x + 16.5 * isoZoom,
-        player.y + 23.0 * isoZoom,
-        player.z + 16.5 * isoZoom
+        player.x + 24.5 * isoZoom,
+        player.y + 32.5 * isoZoom,
+        player.z + 24.5 * isoZoom
       );
 
       const damp = 1 - Math.exp(-8.0 * dt);
@@ -5510,11 +6581,9 @@
         cameraTrauma = Math.max(0, cameraTrauma - dt * 1.8);
       }
 
-      // Caixa de sombra fixa cobrindo o mapa inteiro (±96m) com sol baixo de fim de tarde (~27°) sem tremor de texels
-      if (!isSoftwareGl) {
-        sunLight.position.set(SUN_OFFSET.x, SUN_OFFSET.y, SUN_OFFSET.z - 4);
-        sunLight.target.position.set(0, 0, -4);
-      }
+      // Caixa de sombra fixa cobrindo o mapa inteiro (±88m) com sol baixo de fim de tarde (~26.6°)
+      sunLight.position.set(SUN_OFFSET.x, SUN_OFFSET.y, SUN_OFFSET.z - 4);
+      sunLight.target.position.set(0, 0, -4);
     }
 
     function updateAmbientWorld(dt) {
@@ -5527,6 +6596,39 @@
 
       cottageGrimoirePivot.rotation.y += dt * 0.7;
       cottageGrimoirePivot.position.y = groundHeightAt(4.6, 29.2) + 1.35 + Math.sin(elapsed * 2.1) * 0.18;
+
+      // Atualiza a Sylphie viva caminhando na clareira ao lado da lagoa!
+      updateSylphieActor(dt);
+
+      // Animate cozy camp flames, glowing campfire light, torches, bobbing rowboat & lily pads
+      if (animatedCampProps.campfireLight) {
+        animatedCampProps.campfireLight.intensity =
+          7.5 + Math.sin(elapsed * 11.5) * 1.1 + Math.sin(elapsed * 19.3) * 0.55;
+      }
+      for (const fl of animatedCampProps.campfireFlames) {
+        const s = 0.88 + Math.sin(elapsed * 13.0 + fl.phase) * 0.22;
+        fl.sprite.scale.set(fl.baseScale * (0.94 + Math.cos(elapsed * 9.5 + fl.phase) * 0.1), fl.baseScale * 1.25 * s, 1);
+        fl.sprite.position.y = fl.baseY + Math.sin(elapsed * 11.0 + fl.phase) * 0.06;
+      }
+      for (const tf of animatedCampProps.torchFlames) {
+        const s = 0.86 + Math.sin(elapsed * 14.2 + tf.phase) * 0.22;
+        tf.sprite.scale.set(0.92, 1.12 * s, 1);
+      }
+      if (animatedCampProps.rowboat) {
+        const rb = animatedCampProps.rowboat;
+        if (rb.userData.baseY === undefined) rb.userData.baseY = rb.position.y;
+        rb.position.y = rb.userData.baseY + Math.sin(elapsed * 1.65) * 0.045;
+        rb.rotation.z = Math.sin(elapsed * 1.35) * 0.045;
+        rb.rotation.x = Math.cos(elapsed * 1.1) * 0.025;
+      }
+      for (const lp of animatedCampProps.lilyPads) {
+        lp.mesh.position.y = lp.baseY + Math.sin(elapsed * 1.8 + lp.phase) * 0.018;
+      }
+
+      // Gentle idle animation on Kaelen during title screen too
+      if (gameState === 'title' && player.mixer) {
+        player.mixer.update(dt);
+      }
 
       // Gentle firefly spore drift
       const arr = sporeGeo.attributes.position.array;
@@ -5595,6 +6697,52 @@
     initWorldPickups();
     initEnemies();
     loadAllGLBsInBackground();
+
+    // Inspection hook for automated verification (non-visible)
+    window.__gameState = () => {
+      const tmp = new THREE.Vector3();
+      return {
+        gameState,
+        glbsDone,
+        glbsSucceeded,
+        totalGlbs: TOTAL_GLBS,
+        shadowsEnabled: renderer.shadowMap.enabled,
+        cameraFov: camera.fov,
+        cameraDist: Number(camera.position.distanceTo(playerRoot.position).toFixed(1)),
+        playerModelMode: player.model ? 'glb' : 'fallback',
+        activeKaelenClip: player.activeClipName,
+        enemyGLBCount: enemies.filter((e) => e.hasGLB).length,
+        actors: actorRigStatus,
+        loadedProps: Object.keys(SCENE_PROP_MODELS).reduce((acc, k) => {
+          acc[k] = !!loadedSceneProps[k];
+          return acc;
+        }, {}),
+        player: {
+          x: Number(player.x.toFixed(2)),
+          y: Number(player.y.toFixed(2)),
+          z: Number(player.z.toFixed(2)),
+          hp: Math.round(player.hp),
+          mana: Math.round(player.mana),
+          zone: detectWorldZone(player.x, player.z),
+        },
+        enemies: enemies.map((e) => {
+          tmp.set(e.x, e.y + 1.6, e.z).project(camera);
+          const onScreen = tmp.x >= -0.95 && tmp.x <= 0.95 && tmp.y >= -0.95 && tmp.y <= 0.95 && tmp.z >= -1 && tmp.z <= 1;
+          return {
+            id: e.id,
+            name: e.name,
+            alive: e.alive,
+            hasGLB: e.hasGLB,
+            hp: Math.round(e.hp),
+            maxHp: e.maxHp,
+            dist: Number(Math.hypot(e.x - player.x, e.z - player.z).toFixed(1)),
+            onScreen,
+            ndcX: Number(tmp.x.toFixed(2)),
+            ndcY: Number(tmp.y.toFixed(2)),
+          };
+        }),
+      };
+    };
 
     // Support ?autostart=1 for immediate gameplay launch
     const params = new URLSearchParams(window.location.search);
