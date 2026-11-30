@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>O Legado das Cinzas e do Orvalho</title>
+  <meta name="description" content="Jogo 3D de bruxaria e aventura em Three.js: explore a Floresta Encantada de Myrwood com Kaelen, aprenda feitiços no Grimório, enfrente espíritos e golens e acenda o Portal Mágico." />
+  <meta property="og:title" content="O Legado das Cinzas e do Orvalho" />
+  <meta property="og:description" content="Explore a Floresta Encantada de Myrwood com o bruxo Kaelen, recupere as páginas do Grimório e acenda o Portal Mágico." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+
+
+  <style>:root{--bg-obsidian:#0d1410;--surface-dark:#0f1612e6;--surface-panel:#141d17f0;--surface-parchment:#1e241d;--gold:#d9a84e;--gold-bright:#f2cf83;--gold-dim:#d9a84e57;--parchment:#f0e4c8;--parchment-muted:#b6ab92;--hp-red:#c9473b;--hp-ghost:#e89e64;--mana-cyan:#38c7c2;--dew-green:#63c478;--ash-violet:#9569c9;--font-display:"Cinzel", Georgia, serif;--font-body:"Lora", Georgia, serif;--font-mono:"JetBrains Mono", monospace}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}html,body{background:var(--bg-obsidian);width:100%;height:100%;color:var(--parchment);font-family:var(--font-body);-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}#viewport{z-index:1;width:100%;height:100%;position:fixed;inset:0;overflow:hidden}#viewport canvas{display:block;width:100%!important;height:100%!important}#damage-vignette{pointer-events:none;z-index:4;opacity:0;background:radial-gradient(circle,#0000 52%,#9b181894 100%);transition:opacity .18s ease-out;position:fixed;inset:0}#float-layer{pointer-events:none;z-index:8;position:fixed;inset:0;overflow:hidden}.float-num{font-family:var(--font-display);text-shadow:0 2px 6px #000000eb,0 0 2px #000;will-change:transform, opacity;white-space:nowrap;font-size:20px;font-weight:700;position:absolute;transform:translate(-50%,-50%)}#loading-screen{z-index:60;background:radial-gradient(circle at 50% 35%,#16261d 0%,#0b120e 78%);justify-content:center;align-items:center;padding:20px;transition:opacity .32s;display:flex;position:fixed;inset:0}#loading-screen.hidden{opacity:0;pointer-events:none;visibility:hidden}.loading-card{border:1.5px solid var(--gold-dim);background:#101914f5;border-radius:10px;flex-direction:column;gap:14px;width:min(460px,94vw);padding:24px 22px;display:flex;box-shadow:0 20px 50px #000000b8}.loading-head{align-items:center;gap:14px;display:flex}.loading-head .title-crest{flex-shrink:0;width:44px;height:44px}.loading-title{font-family:var(--font-display);color:var(--gold-bright);letter-spacing:.04em;font-size:18px;font-weight:700}.loading-sub{color:var(--parchment-muted);margin-top:2px;font-size:12.5px}.loading-bar-track{border:1px solid var(--gold-dim);background:#080d0aeb;border-radius:999px;width:100%;height:12px;overflow:hidden}.loading-bar-fill{background:linear-gradient(90deg,#38c7c2 0%,#d9a84e 65%,#ffe39b 100%);width:0%;height:100%;transition:width .12s linear}.loading-meta{font-family:var(--font-mono);color:var(--parchment);justify-content:space-between;align-items:center;gap:8px;font-size:12px;display:flex}.loading-active-name{color:#c8f2e8;min-height:18px;font-size:12.5px}.loading-list{max-height:150px;font-family:var(--font-mono);border-top:1px solid #d9a84e2e;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding-top:6px;font-size:11px;list-style:none;display:grid;overflow-y:auto}.loading-item{color:var(--parchment-muted);white-space:nowrap;text-overflow:ellipsis;justify-content:space-between;gap:6px;display:flex;overflow:hidden}.loading-item.done{color:#7ce6a0}.loading-item.err{color:#ff8b7b}.loading-error{color:#ffd7d2;background:#781c1852;border:1px solid #eb695ca6;border-radius:6px;flex-direction:column;gap:10px;padding:12px;font-size:13px;line-height:1.45;display:none}.loading-error.visible{display:flex}.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none}#title-screen{z-index:30;background:linear-gradient(96deg,#0a1a12a3 0%,#0c201657 36%,#0c201600 64%);flex-direction:column;justify-content:space-between;padding:clamp(24px,4vw,52px);transition:opacity .32s;display:flex;position:fixed;inset:0}body:not([data-state=title]) #title-screen{opacity:0;pointer-events:none;visibility:hidden}.title-top-row{justify-content:space-between;align-items:center;gap:16px;display:flex}.asset-status{font-family:var(--font-mono);color:var(--parchment-muted);letter-spacing:.04em;font-size:12px}.title-center{flex-direction:column;gap:18px;max-width:560px;margin:auto 0;display:flex}.title-crest{width:68px;height:68px;display:block}.title-heading{font-family:var(--font-display);letter-spacing:.03em;color:var(--parchment);text-shadow:0 4px 20px #000000d9;text-wrap:balance;font-size:clamp(2rem,4.4vw,3.45rem);font-weight:700;line-height:1.08}.title-heading span{color:var(--gold-bright)}.title-story{color:#dfd4bc;text-shadow:0 2px 10px #000000d9;max-width:52ch;font-size:clamp(.95rem,1.35vw,1.08rem);line-height:1.62}.title-actions{flex-wrap:wrap;align-items:center;gap:14px;margin-top:6px;display:flex}.btn-primary{appearance:none;border:1.5px solid var(--gold-bright);color:var(--parchment);font-family:var(--font-display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;background:#233326;border-radius:6px;min-height:48px;padding:14px 36px;font-size:16px;font-weight:700;transition:transform .15s cubic-bezier(.16,1,.3,1),background-color .15s,border-color .15s;box-shadow:0 6px 24px #0000008c,inset 0 1px #f2cf8359}.btn-primary:hover{background:#2e4432;border-color:#ffe3a3;transform:translateY(-1px)}.btn-primary:active{transform:translateY(1px)}.btn-primary:focus-visible,.btn-secondary:focus-visible,.icon-btn:focus-visible,.spell-slot:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}.btn-secondary{appearance:none;border:1px solid var(--gold-dim);color:var(--parchment);font-family:var(--font-display);letter-spacing:.07em;text-transform:uppercase;cursor:pointer;white-space:nowrap;background:#121a15e0;border-radius:6px;min-height:44px;padding:12px 22px;font-size:13px;font-weight:600;transition:background-color .15s,border-color .15s}.btn-secondary:hover{border-color:var(--gold);background:#223027f0}.title-hint{color:var(--parchment-muted);letter-spacing:.02em;text-shadow:0 2px 6px #000000e6;font-size:13px}#hud{z-index:15;pointer-events:none;display:none;position:fixed;inset:0}body[data-state=playing] #hud,body[data-state=paused] #hud{display:block}.hud-tl{flex-direction:column;gap:8px;width:min(256px,48vw);display:flex;position:fixed;top:16px;left:16px}.vitality-card{background:var(--surface-dark);border:1.5px solid var(--gold-dim);border-radius:8px;width:100%;padding:11px 14px;box-shadow:0 6px 20px #00000059}.zone-label{font-family:var(--font-display);color:var(--gold-bright);letter-spacing:.05em;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:700;display:flex}.safe-tag{font-family:var(--font-body);color:var(--dew-green);letter-spacing:.02em;font-size:11px;font-weight:400}.meter-row{margin-bottom:7px}.meter-row:last-child{margin-bottom:0}.meter-head{justify-content:space-between;align-items:baseline;margin-bottom:3px;font-size:11px;display:flex}.meter-name{font-family:var(--font-display);letter-spacing:.08em;color:var(--parchment-muted);text-transform:uppercase}.meter-val{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--parchment);font-size:12px}.meter-track{background:#060c09e6;border:1px solid #d9a84e40;border-radius:4px;height:10px;position:relative;overflow:hidden}.meter-ghost{transform-origin:0;background:var(--hp-ghost);transition:transform .42s ease-out;position:absolute;inset:0}.meter-fill{transform-origin:0;transition:transform 90ms linear;position:absolute;inset:0}#hp-fill{background:#df4c3f}#mana-fill{background:#34d1cb}.hud-compass{background:var(--surface-dark);border:1px solid var(--gold-dim);border-radius:6px;width:min(290px,40vw);height:30px;position:fixed;top:16px;left:50%;overflow:hidden;transform:translate(-50%);box-shadow:0 4px 14px #00000059}.compass-strip{width:100%;height:100%;position:relative}.compass-center-tick{background:var(--gold-bright);width:2px;position:absolute;top:0;bottom:0;left:50%;transform:translate(-50%)}.compass-marker{font-family:var(--font-mono);white-space:nowrap;pointer-events:none;font-size:11px;font-weight:600;position:absolute;top:50%;transform:translate(-50%,-50%)}.compass-marker.cardinal{color:var(--parchment-muted)}.compass-marker.page{color:var(--gold-bright)}.compass-marker.portal{color:#6bd5ff}.compass-marker.village{color:#f2b46b}.hud-tr{flex-direction:column;align-items:flex-end;gap:8px;width:min(268px,48vw);display:flex;position:fixed;top:16px;right:16px}.hud-utility-row{pointer-events:auto;gap:6px;display:flex}.icon-btn{appearance:none;border:1px solid var(--gold-dim);background:var(--surface-dark);min-width:36px;height:36px;color:var(--parchment);font-family:var(--font-display);letter-spacing:.05em;cursor:pointer;white-space:nowrap;border-radius:6px;justify-content:center;align-items:center;gap:6px;padding:0 10px;font-size:12px;font-weight:600;transition:background-color .14s,border-color .14s;display:inline-flex}.icon-btn:hover{border-color:var(--gold-bright);background:#223127f5}.icon-btn svg{flex-shrink:0;width:16px;height:16px}.obj-panel{background:var(--surface-dark);border:1.5px solid var(--gold-dim);border-radius:8px;width:100%;padding:10px 12px;box-shadow:0 6px 20px #00000059}.obj-title{font-family:var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;font-size:11px}.obj-list{flex-direction:column;gap:5px;font-size:12.5px;line-height:1.3;list-style:none;display:flex}.obj-item{color:var(--parchment);justify-content:space-between;align-items:center;gap:8px;display:flex}.obj-item.done{color:var(--dew-green);opacity:.85;text-decoration:line-through}.obj-count{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--gold-bright);flex-shrink:0;font-size:11.5px}.obj-divider{background:#d9a84e2e;height:1px;margin:7px 0}.collect-row{color:var(--parchment-muted);justify-content:space-between;align-items:center;gap:10px;font-size:12px;display:flex}.collect-item{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--parchment);align-items:center;gap:5px;font-size:12px;display:inline-flex}#toast-banner{border:1px solid var(--gold);font-family:var(--font-display);letter-spacing:.04em;color:var(--gold-bright);opacity:0;pointer-events:none;text-align:center;z-index:18;background:#121c16f5;border-radius:6px;max-width:88vw;padding:9px 18px;font-size:13.5px;transition:opacity .2s,transform .2s;position:fixed;top:64px;left:50%;transform:translate(-50%)translateY(-8px);box-shadow:0 8px 28px #000000a6}#toast-banner.show{opacity:1;transform:translate(-50%)translateY(0)}#interact-prompt{border:1px solid var(--gold);font-family:var(--font-display);color:var(--parchment);pointer-events:auto;cursor:pointer;z-index:17;background:#101913f0;border-radius:6px;align-items:center;gap:8px;padding:9px 18px;font-size:13px;display:none;position:fixed;bottom:118px;left:50%;transform:translate(-50%);box-shadow:0 6px 20px #0009}#interact-prompt.visible{display:inline-flex}.key-cap{font-family:var(--font-mono);border:1px solid var(--gold);color:var(--gold-bright);background:#d9a84e33;border-radius:3px;padding:2px 6px;font-size:11px;font-weight:600}.joy-zone{pointer-events:auto;touch-action:none;cursor:grab;background:#101e16ad;border:2px solid #f2cf8394;border-radius:50%;justify-content:center;align-items:center;width:124px;height:124px;display:flex;position:fixed;bottom:22px;left:22px;box-shadow:0 6px 22px #00000059,inset 0 0 14px #3ae07224}.joy-zone:active{cursor:grabbing}.joy-knob{pointer-events:none;background:#42e0746b;border:2px solid #9df7b6;border-radius:50%;width:48px;height:48px;transform:translate(0);box-shadow:0 3px 10px #0006}.spell-dock{pointer-events:none;flex-direction:column;align-items:flex-end;gap:8px;display:flex;position:fixed;bottom:22px;right:22px}.target-readout{color:#fffaf0;letter-spacing:.02em;background:#0e1a14cc;border:1px solid #d9a84e57;border-radius:6px;min-height:24px;padding:4px 10px;font-size:12px;font-weight:600;box-shadow:0 4px 12px #0000004d}.spell-pad-grid{pointer-events:auto;grid-template-columns:repeat(3,66px);place-items:center;gap:10px;display:grid}.spell-slot{appearance:none;width:66px;height:66px;color:var(--parchment);cursor:pointer;touch-action:manipulation;background:#0f1b14e6;border:2px solid #f2cf83a6;border-radius:50%;flex-direction:column;justify-content:center;align-items:center;gap:2px;transition:transform .12s,border-color .14s,background-color .14s;display:flex;position:relative;overflow:hidden;box-shadow:0 6px 18px #0000006b}.spell-slot:hover:not(:disabled){background:#1c3024f5;border-color:#ffe39b;transform:translateY(-2px)}.spell-slot.active{background:#223c2af5;border-color:#79ff9e;box-shadow:0 0 0 2px #48e87659,0 6px 18px #0000007a}.spell-slot.locked{opacity:.48;cursor:not-allowed}.spell-key{font-family:var(--font-mono);color:var(--gold-bright);font-size:9px;font-weight:600;line-height:1;position:absolute;top:5px;left:50%;transform:translate(-50%)}.spell-cost{display:none}.spell-icon{width:22px;height:22px;margin-top:7px}.spell-label{font-family:var(--font-display);letter-spacing:.03em;font-size:10px;font-weight:700}.spell-cd-overlay{transform-origin:bottom;pointer-events:none;background:#080e0bb8;border-radius:50%;position:absolute;inset:0;transform:scaleY(0)}.action-circle{appearance:none;border:2px solid var(--dew-green);color:#f3ffe9;width:60px;height:60px;font-family:var(--font-display);letter-spacing:.04em;cursor:pointer;touch-action:manipulation;background:#162e20eb;border-radius:50%;flex-direction:column;justify-content:center;align-items:center;font-size:10px;font-weight:700;transition:transform .12s,background-color .14s;display:flex;box-shadow:0 6px 16px #0006}.action-circle:hover{background:#22442ef5;transform:translateY(-1px)}.action-circle.grim-action{border-color:var(--gold-bright);color:var(--gold-bright);background:#2c2214eb;font-size:9px}.modal-backdrop{z-index:40;background:#070b09cc;justify-content:center;align-items:center;padding:18px;display:none;position:fixed;inset:0}.modal-backdrop.open{display:flex}.modal-card{background:var(--surface-panel);border:1.5px solid var(--gold);width:min(760px,95vw);max-height:90vh;color:var(--parchment);border-radius:8px;overflow-y:auto;box-shadow:0 18px 50px #000c}.modal-card.compact{text-align:center;width:min(460px,92vw);padding:26px}.grim-hero{border-bottom:1px solid var(--gold-dim);background:#141c17 url(./assets/aistudio/09-grimorio_43636009.jpg) 50%/cover no-repeat;justify-content:space-between;align-items:flex-end;height:150px;padding:16px 22px;display:flex;position:relative}.grim-hero:before{content:"";background:linear-gradient(#10161240 0%,#101612f2 100%);position:absolute;inset:0}.grim-hero>*{z-index:1;position:relative}.grim-title{font-family:var(--font-display);color:var(--gold-bright);font-size:22px}.grim-sub{color:var(--parchment-muted);margin-top:2px;font-size:13px}.grim-body{padding:20px 22px 24px}.grim-grid{grid-template-columns:repeat(2,1fr);gap:14px;display:grid}.grim-spell-card{border:1px solid var(--gold-dim);background:#0d130fe6;border-radius:6px;flex-direction:column;display:flex;overflow:hidden}.grim-spell-card.locked{opacity:.62}.grim-spell-img{object-fit:cover;background:#121a15;border-bottom:1px solid #d9a84e33;width:100%;height:92px;display:block}.grim-spell-info{flex-direction:column;gap:5px;padding:12px;display:flex}.grim-spell-head{justify-content:space-between;align-items:baseline;gap:8px;display:flex}.grim-spell-name{font-family:var(--font-display);color:var(--gold-bright);font-size:15px}.grim-spell-meta{font-family:var(--font-mono);color:var(--mana-cyan);font-size:11px}.grim-spell-desc{color:#d6cbb2;font-size:12.5px;line-height:1.48}#dialogue-box{background:var(--surface-panel);border:1.5px solid var(--gold);z-index:35;border-radius:8px;align-items:center;gap:16px;width:min(620px,92vw);padding:16px 18px;display:none;position:fixed;bottom:106px;left:50%;transform:translate(-50%);box-shadow:0 12px 36px #000000c7}#dialogue-box.open{display:flex}.dlg-portrait{border:1px solid var(--gold);object-fit:cover;background:#141c17;border-radius:6px;flex-shrink:0;width:78px;height:78px}.dlg-content{flex:1;min-width:0}.dlg-speaker{font-family:var(--font-display);color:var(--gold-bright);margin-bottom:4px;font-size:15px}.dlg-text{color:var(--parchment);margin-bottom:10px;font-size:14px;line-height:1.5}.outcome-banner{object-fit:cover;border-bottom:1px solid var(--gold-dim);width:100%;height:170px;display:block}.outcome-inner{text-align:center;padding:24px 26px 26px}.outcome-title{font-family:var(--font-display);color:var(--gold-bright);margin-bottom:8px;font-size:28px}.outcome-desc{color:#dcd1b8;margin-bottom:18px;font-size:14.5px;line-height:1.55}.stats-grid{grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;display:grid}.stat-tile{border:1px solid var(--gold-dim);background:#0c120ed9;border-radius:6px;padding:10px 8px}.stat-num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--gold-bright);font-size:19px;font-weight:600}.stat-lbl{color:var(--parchment-muted);margin-top:2px;font-size:11px}.modal-btn-row{flex-wrap:wrap;justify-content:center;gap:10px;display:flex}@media (width<=780px){.hud-compass{display:none}.hud-tl{width:166px;top:10px;left:10px}.hud-tr{gap:6px;width:176px;top:10px;right:10px}.vitality-card{padding:7px 9px}.zone-label{margin-bottom:5px;font-size:11px}.safe-tag{display:none}#hud-grim-btn{padding:0 8px}#hud-grim-btn span{display:none}.obj-panel{padding:7px 9px}.obj-list{gap:4px;font-size:10.5px}.collect-row{gap:6px;font-size:10.5px}#toast-banner{background:#101913e0;max-width:88vw;padding:6px 12px;font-size:11px;top:auto;bottom:164px}.joy-zone{width:110px;height:110px;bottom:16px;left:14px}.joy-knob{width:42px;height:42px}.spell-dock{gap:6px;bottom:16px;right:14px}.target-readout{padding:3px 8px;font-size:10.5px}.spell-pad-grid{grid-template-columns:repeat(3,56px);gap:8px}.spell-slot{width:56px;height:56px}.spell-icon{width:18px;height:18px;margin-top:5px}.spell-label{font-size:9px}.action-circle{width:52px;height:52px;font-size:9px}.grim-grid,.stats-grid{grid-template-columns:1fr}#dialogue-box{bottom:162px}}</style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" crossorigin src="./assets/index-fIdX2-3m.js"></script>
+</head>
+<body data-state="title" data-zone="cabana" data-pages="0" data-ingredients="0" data-portal-lit="false">
+
+  <div id="viewport" data-testid="game-viewport"></div>
+  <div id="damage-vignette"></div>
+  <div id="float-layer"></div>
+
+  <!-- REAL ASSET LOADING SCREEN (BLOCKS PLAY UNTIL ESSENTIAL TRIPO 3D CHARACTERS & WORLD LOAD) -->
+  <section id="loading-screen" aria-label="Carregando modelos 3D">
+    <div class="loading-card">
+      <div class="loading-head">
+        <svg class="title-crest" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+          <circle cx="34" cy="34" r="30" stroke="#d9a84e" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <path d="M34 11 L40 28 L57 34 L40 40 L34 57 L28 40 L11 34 L28 28 Z" fill="#1b2c22" stroke="#f2cf83" stroke-width="1.5"/>
+          <circle cx="34" cy="34" r="5" fill="#38c7c2"/>
+        </svg>
+        <div>
+          <div class="loading-title">O Legado das Cinzas e do Orvalho</div>
+          <div class="loading-sub" id="loading-sub">Carregando personagens e cenário 3D...</div>
+        </div>
+      </div>
+
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+
+      <div class="loading-meta">
+        <span id="loading-mb">0.00 MB / 0.00 MB</span>
+        <span id="loading-pct">0%</span>
+      </div>
+
+      <div class="loading-active-name" id="loading-active-name">Iniciando download dos modelos essenciais...</div>
+
+      <ul class="loading-list" id="loading-list"></ul>
+
+      <div class="loading-error" id="loading-error" role="alert">
+        <div id="loading-error-msg">Falha ao carregar um modelo 3D essencial.</div>
+        <button type="button" class="btn-primary" id="btn-retry-load">Tentar Novamente</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TITLE SCREEN -->
+  <section id="title-screen" aria-label="Tela inicial">
+    <div class="title-top-row">
+      <span class="asset-status" id="asset-status">Preparando a floresta encantada...</span>
+      <button type="button" class="icon-btn" id="title-mute-btn" aria-label="Alternar som">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span>Som</span>
+      </button>
+    </div>
+
+    <div class="title-center">
+      <svg class="title-crest" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+        <circle cx="34" cy="34" r="30" stroke="#d9a84e" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <circle cx="34" cy="34" r="23" stroke="#f2cf83" stroke-width="1.2" opacity="0.7"/>
+        <path d="M34 11 L40 28 L57 34 L40 40 L34 57 L28 40 L11 34 L28 28 Z" fill="#1b2c22" stroke="#f2cf83" stroke-width="1.5"/>
+        <circle cx="34" cy="34" r="5" fill="#38c7c2"/>
+      </svg>
+
+      <h1 class="title-heading">O Legado das <span>Cinzas</span> e do <span>Orvalho</span></h1>
+
+      <p class="title-story">
+        A praga da Geada Cinzenta avança sobre a Floresta Encantada de Myrwood. Na pele do jovem bruxo Kaelen, recupere as três páginas perdidas do Grimório de Mirella, colha cogumelos luminosos e cristais de mana e acenda o Portal Mágico antes que a mata se apague.
+      </p>
+
+      <div class="title-actions">
+        <button type="button" class="btn-primary" id="btn-play" data-start="true" disabled>Carregando...</button>
+        <button type="button" class="btn-secondary" id="btn-title-grimoire">Ver Grimório</button>
+      </div>
+    </div>
+
+    <p class="title-hint">WASD / Joystick Mover · Shift Correr · Espaço Pular · 1–4 / Botões Feitiços · Clique Lançar · G Grimório</p>
+  </section>
+
+  <!-- PLAYING HUD (NORU ISOMETRIC LAYOUT: VIDA/MANA TOP-RIGHT, OBJECTIVES TOP-LEFT, JOYSTICK BOTTOM-LEFT, 4 CIRCULAR SPELLS BOTTOM-RIGHT) -->
+  <div id="hud" aria-label="Interface do jogo">
+    <!-- Top-Left: Objectives & Collectibles -->
+    <div class="hud-tl">
+      <div class="obj-panel">
+        <div class="obj-title">Objetivos</div>
+        <ul class="obj-list">
+          <li class="obj-item" id="obj-pages">
+            <span>Páginas do Grimório</span>
+            <span class="obj-count" id="obj-pages-val">0/3</span>
+          </li>
+          <li class="obj-item" id="obj-ing">
+            <span>Ingredientes Mágicos</span>
+            <span class="obj-count" id="obj-ing-val">0/6</span>
+          </li>
+          <li class="obj-item" id="obj-portal">
+            <span>Acender o Portal</span>
+            <span class="obj-count" id="obj-portal-val">Apagado</span>
+          </li>
+        </ul>
+        <div class="obj-divider"></div>
+        <div class="collect-row">
+          <span class="collect-item" title="Cogumelos Luminosos">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38c7c2" stroke-width="2"><path d="M12 3C7 3 3 7 3 12h18c0-5-4-9-9-9z"/><path d="M9 12v7a3 3 0 0 0 6 0v-7"/></svg>
+            <span id="hud-mushrooms">0</span>
+          </span>
+          <span class="collect-item" title="Cristais de Mana">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9e7bff" stroke-width="2"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>
+            <span id="hud-crystals">0</span>
+          </span>
+          <span class="collect-item" title="Páginas">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f2cf83" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+            <span id="hud-pages-short">0/3</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-compass" aria-hidden="true">
+      <div class="compass-strip" id="compass-strip">
+        <div class="compass-center-tick"></div>
+      </div>
+    </div>
+
+    <!-- Top-Right: Vida & Mana + Utility Controls -->
+    <div class="hud-tr">
+      <div class="vitality-card">
+        <div class="zone-label">
+          <span id="zone-name">Cabana do Bruxo</span>
+          <span class="safe-tag" id="safe-tag">Zona Segura</span>
+        </div>
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="meter-name">Vida</span>
+            <span class="meter-val" id="hp-text">100 / 100</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-ghost" id="hp-ghost"></div>
+            <div class="meter-fill" id="hp-fill"></div>
+          </div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-head">
+            <span class="meter-name">Mana</span>
+            <span class="meter-val" id="mana-text">100 / 100</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="mana-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-utility-row">
+        <button type="button" class="icon-btn" id="hud-grim-btn" tabindex="-1" aria-label="Abrir Grimório">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Grimório</span>
+        </button>
+        <button type="button" class="icon-btn" id="hud-mute-btn" tabindex="-1" aria-label="Alternar áudio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="hud-pause-btn" tabindex="-1" aria-label="Pausar jogo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="toast-banner" role="status" aria-live="polite"></div>
+
+    <button type="button" id="interact-prompt" tabindex="-1">
+      <span class="key-cap">E</span>
+      <span id="interact-label">Interagir</span>
+    </button>
+
+    <!-- Bottom-Left Virtual Joystick -->
+    <div class="joy-zone" id="joy-zone" aria-label="Joystick virtual">
+      <div class="joy-knob" id="joy-knob"></div>
+    </div>
+
+    <!-- Bottom-Right 4 Circular Spell Buttons + Pular & Grimório -->
+    <div class="spell-dock">
+      <div class="target-readout" id="target-readout">Mira 360° pronta · Clique ou aperte 1–4</div>
+      <div class="spell-pad-grid" role="toolbar" aria-label="Feitiços de Kaelen">
+        <button type="button" class="spell-slot active" data-spell="fogo" tabindex="-1" aria-label="Feitiço 1: Fogo">
+          <span class="spell-key">1</span>
+          <span class="spell-cost">16</span>
+          <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#ff7a3d" stroke-width="2"><path d="M12 2c2.5 3.2 6 6.2 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.7 2.8-6.4.2 1.6 1 2.7 2.2 3.1-.5-2.7.2-5.4 1-7.7z"/></svg>
+          <span class="spell-label">Fogo</span>
+          <div class="spell-cd-overlay" id="cd-fogo"></div>
+        </button>
+
+        <button type="button" class="spell-slot locked" data-spell="luz" tabindex="-1" aria-label="Feitiço 2: Luz">
+          <span class="spell-key">2</span>
+          <span class="spell-cost">20</span>
+          <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#ffe17d" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <span class="spell-label">Luz</span>
+          <div class="spell-cd-overlay" id="cd-luz"></div>
+        </button>
+
+        <button type="button" class="spell-slot locked" data-spell="cura" tabindex="-1" aria-label="Feitiço 3: Cura">
+          <span class="spell-key">3</span>
+          <span class="spell-cost">24</span>
+          <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#6ee68a" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8" opacity="0.45"/></svg>
+          <span class="spell-label">Cura</span>
+          <div class="spell-cd-overlay" id="cd-cura"></div>
+        </button>
+
+        <button type="button" class="spell-slot locked" data-spell="cipo" tabindex="-1" aria-label="Feitiço 4: Cipó">
+          <span class="spell-key">4</span>
+          <span class="spell-cost">18</span>
+          <svg class="spell-icon" viewBox="0 0 24 24" fill="none" stroke="#53d17a" stroke-width="2"><path d="M5 19c2-6 6-7 14-14"/><path d="M9 15c0-3 2-5 5-5"/><path d="M13 11c0-3 2-5 5-5"/><path d="M6 12c2 0 4 1 5 3"/></svg>
+          <span class="spell-label">Cipó</span>
+          <div class="spell-cd-overlay" id="cd-cipo"></div>
+        </button>
+
+        <button type="button" class="action-circle" id="m-jump-btn" tabindex="-1" aria-label="Pular">
+          <span>PULAR</span>
+        </button>
+
+        <button type="button" class="action-circle grim-action" id="m-grim-btn" tabindex="-1" aria-label="Abrir Grimório">
+          <span>Grimório</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NPC DIALOGUE BOX -->
+  <div id="dialogue-box" role="dialog" aria-label="Diálogo">
+    <img class="dlg-portrait" id="dlg-portrait" src="./assets/aistudio/04-aldeia-oakhaven_6c73606c.jpg" alt="Retrato do personagem" />
+    <div class="dlg-content">
+      <div class="dlg-speaker" id="dlg-speaker">Bram, o Ferreiro</div>
+      <div class="dlg-text" id="dlg-text"></div>
+      <button type="button" class="btn-secondary" id="dlg-close-btn">Entendido</button>
+    </div>
+  </div>
+
+  <!-- GRIMOIRE MODAL -->
+  <div class="modal-backdrop" id="grimoire-modal" role="dialog" aria-modal="true" aria-label="Grimório de Kaelen">
+    <div class="modal-card">
+      <div class="grim-hero">
+        <div>
+          <h2 class="grim-title">Grimório de Mirella</h2>
+          <p class="grim-sub" id="grim-progress-text">Páginas Perdidas recuperadas: 0 / 3</p>
+        </div>
+        <button type="button" class="btn-secondary" id="grim-close-btn">Fechar [G]</button>
+      </div>
+      <div class="grim-body">
+        <div class="grim-grid" id="grim-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div class="modal-backdrop" id="pause-modal" role="dialog" aria-modal="true" aria-label="Jogo pausado">
+    <div class="modal-card compact">
+      <h2 class="outcome-title">Pausa</h2>
+      <p class="outcome-desc">A floresta aguarda seu próximo passo, Kaelen.</p>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-primary" id="btn-resume">Continuar</button>
+        <button type="button" class="btn-secondary" id="btn-pause-restart">Reiniciar</button>
+        <button type="button" class="btn-secondary" id="btn-pause-title">Tela Inicial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY / GAME OVER MODAL -->
+  <div class="modal-backdrop" id="outcome-modal" role="dialog" aria-modal="true" aria-label="Resultado da jornada">
+    <div class="modal-card" style="width: min(560px, 94vw); overflow: hidden;">
+      <img class="outcome-banner" id="outcome-img" src="./assets/aistudio/10-portal-magico_727250da.jpg" alt="Portal Mágico" />
+      <div class="outcome-inner">
+        <h2 class="outcome-title" id="outcome-title">Vitória!</h2>
+        <p class="outcome-desc" id="outcome-desc"></p>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-num" id="stat-time">00:00</div>
+            <div class="stat-lbl">Tempo</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="stat-pages">0/3</div>
+            <div class="stat-lbl">Páginas</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="stat-ingredients">0</div>
+            <div class="stat-lbl">Ingredientes</div>
+          </div>
+        </div>
+        <div class="modal-btn-row">
+          <button type="button" class="btn-primary" id="btn-play-again" data-start="true">Jogar Novamente</button>
+          <button type="button" class="btn-secondary" id="btn-outcome-title">Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
